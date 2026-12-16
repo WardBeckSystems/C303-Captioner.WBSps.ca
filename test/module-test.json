@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "coms", "minModules": 10, "selectors": {"[data-c303]": 24, "[data-c304]": 16}}
+  ],
+  "rust": {"crates": ["wbs-c303"]},
+  "api": [
+    {"path": "/api/c303", "keys": ["units", "models", "langs", "refused"]}
+  ]
+}

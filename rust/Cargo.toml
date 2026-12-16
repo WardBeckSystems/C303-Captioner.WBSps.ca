@@ -1,0 +1,23 @@
+[package]
+name = "wbs-c303"
+description = "The C303 Captioning Modules of the INTERCOM: one independent speech to text captioner for each announcer turret, panel and line, each its own process with its own Whisper; their C304 remotes; /api/c303"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wbs-anc-wire.workspace = true
+wbs-common.workspace = true
+wbs-log.workspace = true
+wbs-net.workspace = true
+wbs-plugin.workspace = true
+wbs-rackio.workspace = true
+wbs-sdp.workspace = true
+wbs-speech.workspace = true
+
+[build-dependencies]
+wbs-plugin-build.workspace = true

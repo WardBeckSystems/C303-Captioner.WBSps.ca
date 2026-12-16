@@ -1,0 +1,229 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "C303s",
+  "description": "The GET /api/c303 reply.",
+  "type": "object",
+  "required": [
+    "langs",
+    "models",
+    "refused",
+    "units"
+  ],
+  "properties": {
+    "units": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/C303"
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/C303Model"
+      }
+    },
+    "langs": {
+      "description": "The languages to choose from.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "refused": {
+      "description": "Why this Tap may not transmit (\"\" when it may).",
+      "type": "string"
+    }
+  },
+  "definitions": {
+    "C303": {
+      "description": "One C303.",
+      "type": "object",
+      "required": [
+        "air",
+        "anc_flow",
+        "dest",
+        "dropped",
+        "enable",
+        "error",
+        "id",
+        "lag_s",
+        "lang",
+        "progress",
+        "rows",
+        "send",
+        "sent",
+        "size",
+        "state",
+        "talking"
+      ],
+      "properties": {
+        "id": {
+          "description": "Whose it is: stn1 … 8 (M7886 turrets), pnl1 … 8 (M7880 panels), line1 … 8.",
+          "type": "string"
+        },
+        "enable": {
+          "type": "boolean"
+        },
+        "send": {
+          "description": "SEND: the captions on the air also go to the network (ST 2110-40). Turrets only.",
+          "type": "boolean"
+        },
+        "size": {
+          "description": "The model: tiny, base or small.",
+          "type": "string"
+        },
+        "lang": {
+          "type": "string"
+        },
+        "talking": {
+          "description": "It hears its talker now.",
+          "type": "boolean"
+        },
+        "air": {
+          "description": "The talker is on the air now.",
+          "type": "boolean"
+        },
+        "dest": {
+          "description": "Where SEND sends: 239.40.<host octet 4>.<10 + n>:5040 (\"\" for a panel or a line).",
+          "type": "string"
+        },
+        "rows": {
+          "description": "The last rows, oldest first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/C303Row"
+          }
+        },
+        "state": {
+          "$ref": "#/definitions/State"
+        },
+        "progress": {
+          "description": "How much of the model is downloaded, 0 to 1 (while `state` is download).",
+          "type": "number",
+          "format": "double"
+        },
+        "lag_s": {
+          "description": "How long after its last word the last phrase was written, seconds.",
+          "type": "number",
+          "format": "double"
+        },
+        "dropped": {
+          "description": "The phrases that it had no time for.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "anc_flow": {
+          "description": "The MXL data flow of the captions on the air (\"\" before the first one).",
+          "type": "string"
+        },
+        "sent": {
+          "description": "The ST 2110-40 packets sent.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "error": {
+          "description": "The last error (\"\" for none).",
+          "type": "string"
+        }
+      }
+    },
+    "C303Row": {
+      "description": "One caption row: a CEA-608 row of at most 32 characters.",
+      "type": "object",
+      "required": [
+        "air",
+        "at",
+        "end",
+        "seq",
+        "text",
+        "to"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "at": {
+          "description": "When it was said, unix seconds on the Tap's clock, and when its last word was said.",
+          "type": "number",
+          "format": "double"
+        },
+        "end": {
+          "type": "number",
+          "format": "double"
+        },
+        "text": {
+          "type": "string"
+        },
+        "to": {
+          "description": "The people of the intercom that it was said to (stn2, pnl1 …).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "air": {
+          "description": "It was said on the air (the turret's MIC was ON): it is in the captions.",
+          "type": "boolean"
+        }
+      }
+    },
+    "State": {
+      "description": "What a C303 does now.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "download",
+            "loading",
+            "listening",
+            "writing",
+            "error"
+          ]
+        },
+        {
+          "description": "CAPTION is off.",
+          "type": "string",
+          "enum": [
+            "off"
+          ]
+        },
+        {
+          "description": "CAPTION is on and nobody talks.",
+          "type": "string",
+          "enum": [
+            "ready"
+          ]
+        }
+      ]
+    },
+    "C303Model": {
+      "description": "A model that a C303 can use.",
+      "type": "object",
+      "required": [
+        "here",
+        "mb",
+        "size"
+      ],
+      "properties": {
+        "size": {
+          "description": "tiny, base or small.",
+          "type": "string"
+        },
+        "mb": {
+          "description": "The size of the download, MB.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "here": {
+          "description": "It is on this machine already (for English).",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

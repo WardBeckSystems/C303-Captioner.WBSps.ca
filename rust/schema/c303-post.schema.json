@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "C303Post",
+  "description": "The POST /api/c303 body.",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "description": "Whose C303: stn1 … 8, pnl1 … 8, line1 … 8, or all.",
+      "type": "string"
+    },
+    "enable": {
+      "description": "CAPTION on or off.",
+      "type": "boolean"
+    },
+    "send": {
+      "description": "The captions on the air to the network too (ST 2110-40). Turrets only.",
+      "type": "boolean"
+    },
+    "size": {
+      "description": "The model: tiny, base or small.",
+      "type": "string"
+    },
+    "lang": {
+      "description": "The language that is spoken.",
+      "type": "string"
+    },
+    "clear": {
+      "description": "Take the rows away.",
+      "type": "boolean"
+    }
+  }
+}
