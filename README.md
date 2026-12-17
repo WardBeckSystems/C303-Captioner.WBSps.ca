@@ -44,7 +44,7 @@ Open the XTM at [#coms-5](https://xtm.wbsps.ca/#coms-5). The [Ward-Beck Audio Ta
 
 1. SET CAPTION on. Its key lights.
 2. PICK the spoken language at LANGUAGE.
-3. WATCH the lamp at SPEECH while they talk.
+3. WATCH the lamp at WHISPER while they talk.
 4. WATCH CAPTIONS fill with the words.
 <!-- /made:use -->
 

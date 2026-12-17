@@ -41,7 +41,7 @@ export function c303Html(id: string, name: string, rack = ''): string {
       <div class="wbs-mod-does">Captioning</div>
       <div class="wbs-mod-grp"><span class="c303-glass c303-who" title="${esc(`${plain(id)}: what this C303 hears`)}">${dotNameSvg(who, COLS, 'red')}</span></div>
       <div class="wbs-mod-grp c303-words" data-title="CAPTIONS"><div class="c303-glass c303-text" role="log" aria-label="${esc(`The words of ${who}`)}"></div></div>
-      <div class="wbs-mod-grp" data-title="SPEECH"><div class="c303-state"><i class="c303-lamp" data-c303-lamp="live"></i><span class="c303-glass" data-c303-state></span></div></div>
+      <div class="wbs-mod-grp" data-title="WHISPER"><div class="c303-state"><i class="c303-lamp" data-c303-lamp="live"></i><span class="c303-glass" data-c303-state></span></div></div>
       <div class="c303-two">${ring('size', 'MODEL')}${ring('lang', 'LANGUAGE')}</div>
       <div class="wbs-mod-grp c303-foot"><div class="wbs-keys" style="--wbs-keys:${air ? 3 : 2}">${key('enable', 'CAPTION')}${air ? key('send', 'SEND') : ''}<button type="button" class="wbs-key" data-c303-do="clear">CLEAR</button></div></div>
     </section></div>`;
@@ -162,5 +162,5 @@ export function api(h: HTMLElement): ApiTarget | null {
   const value = k === 'clear' ? `${u.rows.length} rows` : String(u[k as 'enable' | 'send' | 'size' | 'lang']);
   const body = { id, [k]: k === 'clear' ? true : k === 'enable' || k === 'send' ? !u[k] : u[k as 'size' | 'lang'] };
   const range = { size: 'tiny | base | small', lang: captioner.s!.langs.join(' | ') }[k] ?? 'true | false';
-  return { module: `${mod!.dataset.c304 ? 'C304 remote' : 'C303 captioning'}, ${plain(id)}`, does: 'Speech to text of one talker, its own speech-to-text engine on this machine', control: k.toUpperCase(), value, range, method: 'POST', path: '/api/c303', body, read: `/api/c303 → .units[id=${id}].${k}` } as ApiTarget;
+  return { module: `${mod!.dataset.c304 ? 'C304 remote' : 'C303 captioning'}, ${plain(id)}`, does: 'Speech to text of one talker, its own Whisper on this machine', control: k.toUpperCase(), value, range, method: 'POST', path: '/api/c303', body, read: `/api/c303 → .units[id=${id}].${k}` } as ApiTarget;
 }
