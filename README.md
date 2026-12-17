@@ -3,7 +3,7 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **C303 Captioning Module** | WRITES DOWN WHAT ONE TALKER SAYS | [#coms-5](https://xtm.wbsps.ca/#coms-5) | new module | [wbs-c303](https://github.com/WardBeckSystems/Captioner.WBSps.ca/tree/main/rust/src) |
+| **C303 Captioning Module** | WRITES DOWN WHAT ONE TALKER SAYS | [#coms-5](https://xtm.wbsps.ca/#coms-5) | new module | [wbs-c303](https://github.com/WardBeckSystems/C303-Captioner.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 Each announcer of the INTERCOM goes through a closed captioner of their own. The C303 listens to the voice at the end
@@ -121,7 +121,7 @@ POST /api/c303    {"id": "stn3", "enable": true} | {"id": "stn3", "send": true} 
 - Each CAPTION and SEND is a parameter of the Tap (`c303/stn3/enable`), so IS-12, LOGIC and the API card have it.
 
 The speech library (`wbs-speech`) and the ANC wire format are in
-[ANC.WBSps.ca](https://github.com/WardBeckSystems/ANC.WBSps.ca), which the M5040C uses too.
+[ANC.WBSps.ca](https://github.com/WardBeckSystems/M5040-ANC.WBSps.ca), which the M5040C uses too.
 
 ## Parameters
 
@@ -141,7 +141,7 @@ All of them, with their values now: `GET /api/params`.
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-c303`](https://github.com/WardBeckSystems/Captioner.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-c303`](https://github.com/WardBeckSystems/C303-Captioner.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|

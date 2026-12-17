@@ -7,7 +7,7 @@
       "view": "coms",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/Captioner.WBSps.ca", "path": "rust/src", "crate": "wbs-c303" },
+      "core": { "repo": "WardBeckSystems/C303-Captioner.WBSps.ca", "path": "rust/src", "crate": "wbs-c303" },
       "engine": { "plugin": "c303", "device": "c303-*" },
       "io": { "in": "audio", "out": "data" },
       "guide": [
