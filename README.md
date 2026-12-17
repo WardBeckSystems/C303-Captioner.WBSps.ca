@@ -69,7 +69,7 @@ PANELS, and those of the lines in CC LINES. CAPTION is on from the start, so tal
 <!-- made:io -->
 In: audio; out: data only, no audio.
 
-Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `c303/stn1/enable` is `GetC303Stn1Enable` and `SetC303Stn1Enable`.
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `c303/stn1/enable` is `GetC303Stn1Enable` and `SetC303Stn1Enable`; by OSC, the address `/c303/stn1/enable`.
 <!-- /made:io -->
 
 ## API
