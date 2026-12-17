@@ -21,7 +21,7 @@ PANELS, and those of the lines in CC LINES. CAPTION is on from the start, so tal
 | Control | What it does |
 |---|---|
 | Top screen | The name of the talker |
-| CAPTIONS | The last words, the newest at the foot. In a look with red screens, green words are on the air and red words go only to the people talked to |
+| CAPTIONS | The last words, the newest at the foot. Bright green: on the air. Dim, with a bar at the left: only to the people talked to |
 | WHISPER | The state: READY, LISTENING, WRITING, LOADING, LOAD % (the download), FAULT. The lamp is green while it hears a talker, red for a fault |
 | MODEL | TINY, BASE or SMALL. A larger model hears better and works harder |
 | LANGUAGE | The language that is spoken |
@@ -33,8 +33,8 @@ PANELS, and those of the lines in CC LINES. CAPTION is on from the start, so tal
 
 | The talker | The words go to |
 |---|---|
-| A turret with MIC ON | The captions on the air: green on the C303. They are ANC in an MXL data flow, and with SEND also ST 2110-40 on the network |
-| A turret, a panel or a line that talks to somebody (TALKBACK, a crosspoint) | The ANC screens of the people talked to, and the ADR-40. Nobody else |
+| A turret with MIC ON | The captions on the air: bright green on the C303. They are ANC in an MXL data flow, and with SEND also ST 2110-40 on the network |
+| A turret, a panel or a line that talks to somebody (TALKBACK, a crosspoint) | The ANC screens of the people talked to, and the M5040R of the INTERCOM. Nobody else |
 
 - A caption row on the air is a timed record (DID 50 / SDID 02: who, when, the words) and CEA-608 (DID 61 / SDID 01).
 - SEND sends to `239.40.<last number of this machine's address>.11` … `.18`, port 5040, and announces it over SAP. It

@@ -24,7 +24,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 2. Make sure that each C303 shows its own words in green, and that each C304 shows the last ones.
 3. Push CAPTION on the C304 of ANNOUNCER 1. Make sure that only C303 number 1 goes to OFF.
 4. Push MIC OFF. Set a crosspoint from ANNOUNCER 2 to PANEL 1, and hold TALKBACK while you speak. Make sure that the
-   words are red, and that they show on PANEL 1 and on no other panel.
+   words are dim with a bar at the left, and that they show on PANEL 1 and on no other panel.
 5. End the process `ward-beck-cc-turret-1`. Make sure that ANNOUNCER 2 goes on.
 
 Last test by hand: no record.

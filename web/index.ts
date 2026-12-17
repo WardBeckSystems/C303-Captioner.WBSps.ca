@@ -76,7 +76,10 @@ export function stateOf(u: C303 | undefined): [string, DotColour, '' | 'lit' | '
   return [on && !u.talking ? 'READY' : u.state.toUpperCase(), on ? 'green' : 'red', on && u.talking ? 'lit' : ''];
 }
 
-/** Writes the last words into a window, newest at the foot. Words on the air are green, words to people only are red. */
+/**
+ * Writes the last words into a window, newest at the foot. Words on the air are green, words to people only are red,
+ * dim and with a bar at their left (.c303-private). Why: a look can draw the red screens green (Ward-Beck.com).
+ */
 function words(el: HTMLElement | null, u: C303 | undefined, cols: number, rows: number): void {
   if (!el) return;
   const all: { t: string; ink: DotColour }[] = [];
@@ -90,7 +93,7 @@ function words(el: HTMLElement | null, u: C303 | undefined, cols: number, rows: 
   if (el.dataset.shown === key && el.firstElementChild) return;
   el.dataset.shown = key;
   while (cut.length < rows) cut.unshift({ t: '', ink: 'red' });
-  el.innerHTML = cut.map((r) => `<span>${dotNameSvg(r.t, cols, r.ink)}</span>`).join('');
+  el.innerHTML = cut.map((r) => `<span${r.t && r.ink === 'red' ? ' class="c303-private"' : ''}>${dotNameSvg(r.t, cols, r.ink)}</span>`).join('');
 }
 
 /** Writes a text into a screen when it changed. */
