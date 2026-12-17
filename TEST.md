@@ -13,7 +13,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Check | What it checks |
 |---|---|
 | `cargo test -p wbs-c303` | A change of one C303 leaves the others. Only a talker that somebody hears is written down. A worker's report comes to its own C303. The end of the talk ends the phrase. Each turret has a group of its own, and a panel has none. The API schemas are current |
-| The XTM, headless, on INTERCOM | 24 C303s, 16 C304s. With `--golden`, the eight C303s of CC PANELS (tab 18) as stored in `test/golden/coms-18.json` |
+| The XTM, headless, on INTERCOM | 24 C303s, 16 C304s. With `--golden`, the eight C303s of the tab CC PANELS as stored in `test/golden/coms-cc-panels.json` |
 | `GET /api/c303` (only when the Tap answers) | The keys `units`, `models`, `langs`, `refused` |
 
 `cargo test -p wbs-coms` (in the Audio Tap) checks who is on the air.

@@ -1,7 +1,7 @@
 {
   "views": [
     {"view": "coms", "minModules": 10, "selectors": {"[data-c303]": 24, "[data-c304]": 16}, "golden": false},
-    {"view": "coms", "tab": 18, "minModules": 8, "models": ["C303"]}
+    {"view": "coms", "tab": "CC PANELS", "minModules": 8, "models": ["C303"]}
   ],
   "rust": {"crates": ["wbs-c303"]},
   "api": [
