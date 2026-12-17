@@ -11,6 +11,24 @@ There are 24 C303s: one for each M7886 turret, each M7880 panel and each line.
 | **C303** | The last module of each turret's bucket. A bucket each for the panels and the lines | The words, the state, MODEL, LANGUAGE, CAPTION (on or off), SEND (turrets), CLEAR |
 | **C304** | A strip on the M7886 turret and the M7880 panel, also in their own windows | CAPTION of its C303, a lamp and the last words |
 
+## How to use
+
+In the XTM, open INTERCOM. The C303 of a turret is the last module of its bucket. The C303s of the panels are in CC
+PANELS, and those of the lines in CC LINES. CAPTION is on from the start, so talk and read.
+
+## Controls
+
+| Control | What it does |
+|---|---|
+| Top screen | The name of the talker |
+| CAPTIONS | The last words, the newest at the foot. In a look with red screens, green words are on the air and red words go only to the people talked to |
+| WHISPER | The state: READY, LISTENING, WRITING, LOADING, LOAD % (the download), FAULT. The lamp is green while it hears a talker, red for a fault |
+| MODEL | TINY, BASE or SMALL. A larger model hears better and works harder |
+| LANGUAGE | The language that is spoken |
+| CAPTION | Speech to text on or off. The C304 on the turret or the panel has the same key |
+| SEND | Turrets only: the captions on the air go to the network too |
+| CLEAR | Takes the words away |
+
 ## Where the words go
 
 | The talker | The words go to |
@@ -48,4 +66,13 @@ POST /api/c303    {"id": "stn3", "enable": true} | {"id": "stn3", "send": true} 
 - Each CAPTION and SEND is a parameter of the Tap (`c303/stn3/enable`), so IS-12, LOGIC and the API card have it.
 
 The speech library (`wbs-speech`) and the ANC wire format are in
-[ANC.WBSps.ca](https://github.com/WardBeckSystems/ANC.WBSps.ca), which the ACC-40 uses too.
+[ANC.WBSps.ca](https://github.com/WardBeckSystems/ANC.WBSps.ca), which the M5040C uses too.
+
+## Reuse it
+
+- **In another program:** use `wbs-speech` (phrases, Whisper, caption rows) from ANC.WBSps.ca. It needs no Tap.
+- **In the Tap:** `wbs_c303::plug()` adds the 24 captioners and `/api/c303`. The crate needs the Tap's workspace, and the
+  INTERCOM (`/api/coms/talk`) to know who talks.
+- **As a face:** `c303Html(id, name)` and `c304Html(id, style)` in `web/index.ts` give the HTML. `paint(root)` writes the
+  state, and `press(event)` handles a click.
+- It is not a plugin for an audio program, and not an insert.

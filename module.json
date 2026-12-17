@@ -1,0 +1,21 @@
+{
+  "modules": [
+    {
+      "model": "C303",
+      "name": "Captioning Module",
+      "does": "WRITES DOWN WHAT ONE TALKER SAYS",
+      "view": "coms",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Captioner.WBSps.ca", "path": "rust/src", "crate": "wbs-c303" },
+      "engine": { "plugin": "c303", "device": "c303-*" },
+      "io": { "in": "audio", "out": "data" },
+      "guide": [
+        "SET CAPTION on. Its key lights.",
+        "PICK the spoken language at LANGUAGE.",
+        "WATCH the lamp at WHISPER while they talk.",
+        "WATCH CAPTIONS fill with the words."
+      ]
+    }
+  ]
+}

@@ -34,11 +34,13 @@
 //! ```
 
 mod api;
+/// The POST body and its check.
 pub mod body;
 mod plugin;
 mod send;
 #[cfg(test)]
 mod tests;
+/// The GET reply.
 pub mod types;
 mod watch;
 mod worker;
@@ -53,10 +55,12 @@ use wbs_rackio::lock;
 /// The three kinds of talker, and how many of each. Why: the plan of a split Tap names the workers by these kinds
 /// (host/racks.toml).
 pub const KINDS: [&str; 3] = ["stn", "pnl", "line"];
+/// How many talkers of each kind.
 pub const EACH: u32 = 8;
 /// The seconds that a row is kept, and the most rows. Why: no analyzer keeps more than five minutes (user, 2026-12-05),
 /// and a face shows no more rows.
 pub const KEEP_S: f64 = 300.0;
+/// The most rows that a C303 keeps.
 pub const ROWS: usize = 12;
 
 /// Gives the kind and number of an id: "stn3" → ("stn", 3). None: no C303 has it.
