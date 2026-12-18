@@ -41,7 +41,7 @@ fn a_change_of_one_leaves_the_others() {
     let mut g: Vec<Unit> = ["stn1", "stn2", "pnl1"].map(|s| Unit::new(s.into())).into();
     let p = |v: Value| body::parse(v.as_object().unwrap()).unwrap();
     api::apply(&mut g, &p(json!({"id": "stn2", "enable": false, "size": "small", "lang": "fr"})));
-    assert_eq!(g.iter().map(|u| (u.enable, u.size.as_str(), u.lang.as_str())).collect::<Vec<_>>(), [(true, "base", "en"), (false, "small", "fr"), (true, "base", "en")]);
+    assert_eq!(g.iter().map(|u| (u.enable, u.size.as_str(), u.lang.as_str())).collect::<Vec<_>>(), [(false, "base", "en"), (false, "small", "fr"), (false, "base", "en")]);
     api::apply(&mut g, &p(json!({"id": "all", "send": true})));
     assert_eq!(g.iter().map(|u| u.send).collect::<Vec<_>>(), [true, true, false], "SEND is for the turrets");
 }
@@ -57,6 +57,9 @@ fn only_a_talker_that_somebody_hears_is_written_down() {
 
 #[test]
 fn a_worker_gets_its_talker_and_its_report_comes_to_its_own_unit() {
+    // CAPTION starts off: line 7's user turns theirs on
+    let on = body::parse(json!({"id": "line7", "enable": true}).as_object().unwrap()).unwrap();
+    api::apply(&mut lock(units()), &on);
     watch::take(&json!({"line7": {"flow": "v", "to": ["pnl1"]}}), 10.0);
     watch::take(&json!({"line7": {"flow": "v", "to": ["pnl2"]}}), 11.0);
     let e = api::ear("line7");
@@ -67,7 +70,7 @@ fn a_worker_gets_its_talker_and_its_report_comes_to_its_own_unit() {
     let s = status();
     let by = |id: &str| s["units"].as_array().unwrap().iter().find(|u| u["id"] == id).unwrap().clone();
     assert_eq!((&by("line7")["state"], &by("line7")["rows"][0]["text"]), (&json!("listening"), &json!("STAND BY")));
-    assert_eq!((&by("line6")["state"], &by("line6")["rows"]), (&json!("ready"), &json!([])));
+    assert_eq!((&by("line6")["state"], &by("line6")["rows"]), (&json!("off"), &json!([])), "CAPTION off: no Whisper");
     assert_eq!(s["units"].as_array().unwrap().len(), 24);
 }
 

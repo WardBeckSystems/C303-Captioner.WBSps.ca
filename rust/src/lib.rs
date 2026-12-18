@@ -93,8 +93,11 @@ pub(crate) struct Unit {
 }
 
 impl Unit {
+    /// CAPTION starts off: each user turns their own Whisper on and off as they need it, on the C303 or on the C304 of
+    /// their terminal (user, 2026-12-17: "whispers should be turned on and off as needed, the user has to turn their
+    /// whisper on and off"). Why: 24 Whispers listening at once were the Tap's biggest load (CM444 SPREAD).
     fn new(id: String) -> Unit {
-        Unit { id, enable: true, send: false, size: "base".into(), lang: "en".into(), talk: None, live: types::Live::default(), rows: VecDeque::new(), seen: 0.0 }
+        Unit { id, enable: false, send: false, size: "base".into(), lang: "en".into(), talk: None, live: types::Live::default(), rows: VecDeque::new(), seen: 0.0 }
     }
     /// Drops the rows older than five minutes. Why: the rule holds also while nothing is said.
     fn purge(&mut self, now: f64) {
@@ -117,7 +120,7 @@ fn file() -> std::path::PathBuf {
 
 /// Saves the settings (never the words). Why: they stay after a restart of the Tap.
 pub(crate) fn save() {
-    let v: Map<String, Value> = lock(units()).iter().map(|u| (u.id.clone(), json!({"enable": u.enable, "send": u.send, "size": u.size, "lang": u.lang}))).collect();
+    let v: Map<String, Value> = lock(units()).iter().map(|u| (u.id.clone(), json!({"enable": u.enable, "asked": true, "send": u.send, "size": u.size, "lang": u.lang}))).collect();
     if let Err(e) = std::fs::write(file(), Value::Object(v).to_string()) {
         wbs_log::warn("c303", &format!("could not save {}: {e}", file().display()));
     }
@@ -129,6 +132,10 @@ pub(crate) fn start() {
         for (id, v) in all {
             let Value::Object(mut v) = v else { continue };
             v.insert("id".into(), id.into());
+            // a CAPTION saved before it started off was the old default, not the user's: only one asked for stays on
+            if v.remove("asked") != Some(Value::Bool(true)) {
+                v.remove("enable");
+            }
             if let Ok(b) = body::parse(&v) {
                 api::apply(&mut lock(units()), &b);
             }

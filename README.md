@@ -49,7 +49,7 @@ Open the XTM at [#coms-5](https://xtm.wbsps.ca/#coms-5). The [Ward-Beck Audio Ta
 <!-- /made:use -->
 
 In the XTM, open INTERCOM. The C303 of a turret is the last module of its bucket. The C303s of the panels are in CC
-PANELS, and those of the lines in CC LINES. CAPTION is on from the start, so talk and read.
+PANELS, and those of the lines in CC LINES. CAPTION starts off: each user turns their own on (here or on the C304 of their terminal) when they want the words, and off again, so a Whisper runs only where it is asked for.
 
 ## Controls
 
