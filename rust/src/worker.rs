@@ -17,7 +17,7 @@ use wbs_rackio::{lock, Reader, MAX_BLOCK, MAX_CHANNELS};
 use wbs_speech::cut::{Cutter, Phrase, To16k, RATE};
 use wbs_speech::model::Model;
 use wbs_speech::rows::timed;
-use wbs_speech::whisper::{pool, Ear, CATCH_S};
+use wbs_speech::whisper::{pool, Ear, CATCH_SECONDS};
 
 /// The time between two looks at its talker while they talk, and while they rest; and between two reads of the voice.
 const LOOK: Duration = Duration::from_millis(150);
@@ -253,7 +253,7 @@ fn think(id: &str, sh: &Mutex<Shared>, rx: &Receiver<(Said, Phrase)>) {
             Err(_) => return,
         };
         // What waits already goes with it, when it was said to the same people. Why: it catches up.
-        while p.pcm.len() < RATE * CATCH_S {
+        while p.pcm.len() < RATE * CATCH_SECONDS {
             match rx.try_recv() {
                 Ok((s, n)) if s == said => p.join(n),
                 Ok(x) => {

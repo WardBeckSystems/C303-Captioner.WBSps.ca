@@ -7,7 +7,7 @@ use crate::body::{parse, C303Post};
 use crate::{save, send, split, types, units, Unit};
 use serde_json::{json, Map, Value};
 use wbs_rackio::lock;
-use wbs_speech::{model::Model, LANGS, SIZES};
+use wbs_speech::{model::Model, LANGUAGES, SIZES};
 
 /// A worker that did not report for this long is gone, seconds. Why: its last state must not stay on the face.
 const GONE_S: f64 = 5.0;
@@ -43,7 +43,7 @@ pub fn status() -> Value {
     let all = types::C303s {
         units: g.iter().map(|u| one(u, now)).collect(),
         models: SIZES.iter().map(|s| { let m = Model::of(s, "en"); types::C303Model { size: (*s).into(), mb: (m.bytes / 1_000_000) as u32, here: m.here() } }).collect(),
-        langs: LANGS.iter().map(|s| (*s).into()).collect(),
+        langs: LANGUAGES.iter().map(|s| (*s).into()).collect(),
         refused: wbs_common::profile::refuse_transmit().map(|s| s.to_string()).unwrap_or_default(),
     };
     drop(g);

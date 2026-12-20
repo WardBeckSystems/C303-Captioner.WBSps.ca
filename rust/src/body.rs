@@ -4,7 +4,7 @@
 use schemars::JsonSchema;
 use serde::Serialize;
 use serde_json::{Map, Value};
-use wbs_speech::{LANGS, SIZES};
+use wbs_speech::{LANGUAGES, SIZES};
 
 /// The POST /api/c303 body.
 #[derive(Serialize, JsonSchema, Debug, PartialEq, Clone, Default)]
@@ -39,7 +39,7 @@ pub fn parse(d: &Map<String, Value>) -> Result<C303Post, String> {
     if id != "all" && crate::split(&id).is_none() {
         return Err("id must be stn1 … 8, pnl1 … 8, line1 … 8 or all".into());
     }
-    let b = C303Post { id, enable: flag("enable")?, send: flag("send")?, size: one("size", &SIZES)?, lang: one("lang", &LANGS)?, clear: flag("clear")? };
+    let b = C303Post { id, enable: flag("enable")?, send: flag("send")?, size: one("size", &SIZES)?, lang: one("lang", &LANGUAGES)?, clear: flag("clear")? };
     if b.send == Some(true) && b.id != "all" && !b.id.starts_with("stn") {
         return Err("SEND is for the turrets: a panel or a line is never on the air".into());
     }
