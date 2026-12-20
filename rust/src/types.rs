@@ -1,8 +1,8 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 //! The typed GET /api/c303 reply (XTM.WBSps.ca#22: one typed state schema for the faces and the crates).
 //!
-//! Why: the C303 faces and the C304 remotes read it. These structs give its JSON Schema (`rust/schema/c303.schema.json`,
-//! written by the test `schema_is_current`), and the XTM makes the TypeScript types from that file.
+//! Why: the C303 faces and the C304 remotes read it. These structs give its JSON (JavaScript Object Notation) Schema (`rust/schema/c303.schema.json`,
+//! written by the test `schema_is_current`), and the XTM (Ward-Beck XTM console) makes the TypeScript types from that file.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -26,14 +26,15 @@ pub enum State {
 /// One caption row: a CEA-608 row of at most 32 characters.
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq)]
 pub struct C303Row {
-    pub seq: u32,
+    #[serde(rename = "seq")]
+    pub sequence: u32,
     /// When it was said, unix seconds on the Tap's clock, and when its last word was said.
     pub at: f64,
     pub end: f64,
     pub text: String,
     /// The people of the intercom that it was said to (stn2, pnl1 …).
     pub to: Vec<String>,
-    /// It was said on the air (the turret's MIC was ON): it is in the captions.
+    /// It was said on the air (the turret's `MIC` key was ON): it is in the captions.
     pub air: bool,
 }
 
@@ -44,10 +45,11 @@ pub struct Live {
     /// How much of the model is downloaded, 0 to 1 (while `state` is download).
     pub progress: f64,
     /// How long after its last word the last phrase was written, seconds.
-    pub lag_s: f64,
+    #[serde(rename = "lag_s")]
+    pub lag_seconds: f64,
     /// The phrases that it had no time for.
     pub dropped: u64,
-    /// The MXL data flow of the captions on the air ("" before the first one).
+    /// The MXL (Media eXchange Layer) data flow of the captions on the air ("" before the first one).
     pub anc_flow: String,
     /// The ST 2110-40 packets sent.
     pub sent: u64,
@@ -73,7 +75,8 @@ pub struct C303 {
     /// The talker is on the air now.
     pub air: bool,
     /// Where SEND sends: 239.40.<host octet 4>.<10 + n>:5040 ("" for a panel or a line).
-    pub dest: String,
+    #[serde(rename = "dest")]
+    pub destination: String,
     /// The last rows, oldest first.
     pub rows: Vec<C303Row>,
 }
@@ -91,7 +94,7 @@ pub struct C303Model {
 
 /// The GET /api/c303 reply.
 #[derive(Serialize, JsonSchema)]
-pub struct C303s {
+pub struct C303Reply {
     pub units: Vec<C303>,
     pub models: Vec<C303Model>,
     /// The languages to choose from.

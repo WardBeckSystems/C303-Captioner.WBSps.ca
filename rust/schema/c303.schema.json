@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "C303s",
+  "title": "C303Reply",
   "description": "The GET /api/c303 reply.",
   "type": "object",
   "required": [
@@ -114,7 +114,7 @@
           "minimum": 0.0
         },
         "anc_flow": {
-          "description": "The MXL data flow of the captions on the air (\"\" before the first one).",
+          "description": "The MXL (Media eXchange Layer) data flow of the captions on the air (\"\" before the first one).",
           "type": "string"
         },
         "sent": {
@@ -166,7 +166,7 @@
           }
         },
         "air": {
-          "description": "It was said on the air (the turret's MIC was ON): it is in the captions.",
+          "description": "It was said on the air (the turret's `MIC` key was ON): it is in the captions.",
           "type": "boolean"
         }
       }

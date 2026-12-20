@@ -12,8 +12,8 @@
 //!   GET /api/coms/talk ─► watch.rs: who talks, with which voice, to whom, on the air or not
 //!                              │ wakes the worker of that C303
 //!   worker.rs (one process for each C303): its voice ─► phrases ─► its own Whisper ─► text
-//!        ├► to the people that it talks to: POST /api/anc {say} (marked SPOKEN and TO; the ANC screens show it)
-//!        ├► MIC ON (a turret): on the air: rows as timed records (50 / 02) and CEA-608 (61 / 01), to an MXL data flow,
+//!        ├► to the people that it talks to: POST /api/anc {say} (marked SPOKEN and TO; the ANC (ancillary data) screens show it)
+//!        ├► `MIC ON` (a turret): on the air: rows as timed records (50 / 02) and CEA-608 (61 / 01), to an MXL (Media eXchange Layer) data flow,
 //!        │    and while SEND is on to 239.40.<octet 4>.<10 + n>:5040 (ST 2110-40)
 //!        └► its rows and its state: POST /api/c303/heard
 //! ```
@@ -59,13 +59,13 @@ pub const KINDS: [&str; 3] = ["stn", "pnl", "line"];
 pub const EACH: u32 = 8;
 /// The seconds that a row is kept, and the most rows. Why: no analyzer keeps more than five minutes (user, 2026-12-05),
 /// and a face shows no more rows.
-pub const KEEP_S: f64 = 300.0;
+pub const KEEP_SECONDS: f64 = 300.0;
 /// The most rows that a C303 keeps.
 pub const ROWS: usize = 12;
 
 /// Gives the kind and number of an id: "stn3" → ("stn", 3). None: no C303 has it.
 pub fn split(id: &str) -> Option<(&'static str, u32)> {
-    KINDS.iter().find_map(|k| id.strip_prefix(k).and_then(|n| n.parse().ok()).filter(|n| (1..=EACH).contains(n)).map(|n| (*k, n)))
+    KINDS.iter().find_map(|kind| id.strip_prefix(kind).and_then(|number| number.parse().ok()).filter(|number| (1..=EACH).contains(number)).map(|number| (*kind, number)))
 }
 
 /// What a talker does now (GET /api/coms/talk), and since when. Why: no word from before the talk is written down.
@@ -101,7 +101,7 @@ impl Unit {
     }
     /// Drops the rows older than five minutes. Why: the rule holds also while nothing is said.
     fn purge(&mut self, now: f64) {
-        while self.rows.len() > ROWS || self.rows.front().is_some_and(|r| now - r.end > KEEP_S) {
+        while self.rows.len() > ROWS || self.rows.front().is_some_and(|row| now - row.end > KEEP_SECONDS) {
             self.rows.pop_front();
         }
     }
@@ -109,8 +109,8 @@ impl Unit {
 
 /// Gives every C303: the turrets, the panels, the lines.
 pub(crate) fn units() -> &'static Mutex<Vec<Unit>> {
-    static S: OnceLock<Mutex<Vec<Unit>>> = OnceLock::new();
-    S.get_or_init(|| Mutex::new(KINDS.iter().flat_map(|k| (1..=EACH).map(move |n| Unit::new(format!("{k}{n}")))).collect()))
+    static UNITS: OnceLock<Mutex<Vec<Unit>>> = OnceLock::new();
+    UNITS.get_or_init(|| Mutex::new(KINDS.iter().flat_map(|kind| (1..=EACH).map(move |number| Unit::new(format!("{kind}{number}")))).collect()))
 }
 
 /// Gives the path of c303.json, beside the Tap's log.
@@ -120,24 +120,24 @@ fn file() -> std::path::PathBuf {
 
 /// Saves the settings (never the words). Why: they stay after a restart of the Tap.
 pub(crate) fn save() {
-    let v: Map<String, Value> = lock(units()).iter().map(|u| (u.id.clone(), json!({"enable": u.enable, "asked": true, "send": u.send, "size": u.size, "lang": u.lang}))).collect();
-    if let Err(e) = std::fs::write(file(), Value::Object(v).to_string()) {
-        wbs_log::warn("c303", &format!("could not save {}: {e}", file().display()));
+    let settings: Map<String, Value> = lock(units()).iter().map(|unit| (unit.id.clone(), json!({"enable": unit.enable, "asked": true, "send": unit.send, "size": unit.size, "lang": unit.lang}))).collect();
+    if let Err(error) = std::fs::write(file(), Value::Object(settings).to_string()) {
+        wbs_log::warn("c303", &format!("could not save {}: {error}", file().display()));
     }
 }
 
 /// Brings back the settings, then watches the talkers. Why: the plugin calls it once.
 pub(crate) fn start() {
-    if let Some(Value::Object(all)) = std::fs::read_to_string(file()).ok().and_then(|t| serde_json::from_str(&t).ok()) {
-        for (id, v) in all {
-            let Value::Object(mut v) = v else { continue };
-            v.insert("id".into(), id.into());
+    if let Some(Value::Object(all)) = std::fs::read_to_string(file()).ok().and_then(|text| serde_json::from_str(&text).ok()) {
+        for (id, value) in all {
+            let Value::Object(mut object) = value else { continue };
+            object.insert("id".into(), id.into());
             // a CAPTION saved before it started off was the old default, not the user's: only one asked for stays on
-            if v.remove("asked") != Some(Value::Bool(true)) {
-                v.remove("enable");
+            if object.remove("asked") != Some(Value::Bool(true)) {
+                object.remove("enable");
             }
-            if let Ok(b) = body::parse(&v) {
-                api::apply(&mut lock(units()), &b);
+            if let Ok(typed) = body::parse(&object) {
+                api::apply(&mut lock(units()), &typed);
             }
         }
     }

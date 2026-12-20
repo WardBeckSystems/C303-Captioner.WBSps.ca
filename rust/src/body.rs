@@ -29,19 +29,19 @@ pub struct C303Post {
 }
 
 /// Reads a POST body, whole, before anything changes.
-pub fn parse(d: &Map<String, Value>) -> Result<C303Post, String> {
-    let flag = |k: &str| d.get(k).map(|v| v.as_bool().ok_or(format!("{k} must be true or false"))).transpose();
-    let one = |k: &str, of: &[&str]| match d.get(k) {
+pub fn parse(object: &Map<String, Value>) -> Result<C303Post, String> {
+    let flag = |key: &str| object.get(key).map(|value| value.as_bool().ok_or(format!("{key} must be true or false"))).transpose();
+    let one = |key: &str, of: &[&str]| match object.get(key) {
         None => Ok(None),
-        Some(v) => v.as_str().filter(|s| of.contains(s)).map(|s| Some(s.to_string())).ok_or(format!("{k} must be one of {}", of.join(", "))),
+        Some(value) => value.as_str().filter(|text| of.contains(text)).map(|text| Some(text.to_string())).ok_or(format!("{key} must be one of {}", of.join(", "))),
     };
-    let id = d.get("id").and_then(Value::as_str).unwrap_or_default().to_ascii_lowercase();
+    let id = object.get("id").and_then(Value::as_str).unwrap_or_default().to_ascii_lowercase();
     if id != "all" && crate::split(&id).is_none() {
         return Err("id must be stn1 … 8, pnl1 … 8, line1 … 8 or all".into());
     }
-    let b = C303Post { id, enable: flag("enable")?, send: flag("send")?, size: one("size", &SIZES)?, lang: one("lang", &LANGUAGES)?, clear: flag("clear")? };
-    if b.send == Some(true) && b.id != "all" && !b.id.starts_with("stn") {
+    let typed = C303Post { id, enable: flag("enable")?, send: flag("send")?, size: one("size", &SIZES)?, lang: one("lang", &LANGUAGES)?, clear: flag("clear")? };
+    if typed.send == Some(true) && typed.id != "all" && !typed.id.starts_with("stn") {
         return Err("SEND is for the turrets: a panel or a line is never on the air".into());
     }
-    Ok(b)
+    Ok(typed)
 }

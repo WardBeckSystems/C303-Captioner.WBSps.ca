@@ -7,7 +7,7 @@
  */
 
 /** The GET /api/c303 reply. */
-export interface C303s {
+export interface C303Reply {
   units: C303[];
   models: C303Model[];
   /** The languages to choose from. */
@@ -41,7 +41,7 @@ export interface C303 {
   lag_s: number;
   /** The phrases that it had no time for. */
   dropped: number;
-  /** The MXL data flow of the captions on the air ("" before the first one). */
+  /** The MXL (Media eXchange Layer) data flow of the captions on the air ("" before the first one). */
   anc_flow: string;
   /** The ST 2110-40 packets sent. */
   sent: number;
@@ -58,7 +58,7 @@ export interface C303Row {
   text: string;
   /** The people of the intercom that it was said to (stn2, pnl1 …). */
   to: string[];
-  /** It was said on the air (the turret's MIC was ON): it is in the captions. */
+  /** It was said on the air (the turret's `MIC` key was ON): it is in the captions. */
   air: boolean;
 }
 

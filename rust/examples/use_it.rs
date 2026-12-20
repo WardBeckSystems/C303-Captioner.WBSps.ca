@@ -7,7 +7,7 @@ fn main() {
     let body = serde_json::json!({"id": "stn3", "enable": true, "lang": "fr"});
     let change = parse(body.as_object().unwrap()).expect("a good change");
     assert_eq!(wbs_c303::split(&change.id), Some(("stn", 3))); // ANNOUNCER 3
-    // Said from 10 s to 14 s: each row has at most 32 characters and its own time.
+    // Said from 10 seconds to 14 seconds: each row has at most 32 characters and its own time.
     for (start, end, row) in timed(10.0, 14.0, "Good evening, and welcome to the programme.") {
         println!("{start:.1} to {end:.1} s: {row}");
     }

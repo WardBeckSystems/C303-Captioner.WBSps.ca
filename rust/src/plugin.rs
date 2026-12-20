@@ -26,7 +26,7 @@ impl Plugin for C303Plugin {
     /// Answers POST /api/c303, and POST /api/c303/heard (the report of a worker).
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
         match path {
-            "/api/c303" => Some(loads_obj(body).and_then(|d| crate::post(&d)).map(|v| json_reply(&v))),
+            "/api/c303" => Some(loads_obj(body).and_then(|object| crate::post(&object)).map(|value| json_reply(&value))),
             "/api/c303/heard" => {
                 crate::api::heard(&serde_json::from_str(body).unwrap_or_default());
                 Some(Ok(wbs_plugin::Reply::Empty(204)))
@@ -36,36 +36,36 @@ impl Plugin for C303Plugin {
     }
 }
 
-/// Plugs the C303s into the host, and starts them 3 s later, when the MXL engine is up.
+/// Plugs the C303s into the host, and starts them 3 seconds later, when the MXL (Media eXchange Layer) engine is up.
 pub fn plug() {
     // A worker process of a split Tap runs one C303 only: no route, no parameter. The c303 process has them.
-    if let Some((kind, n)) = wbs_plugin::process::worker() {
-        if let Some(k) = crate::KINDS.iter().find(|k| **k == kind) {
-            wbs_plugin::spawn_named(&format!("c303-{kind}{n}"), move || crate::worker::run(k, n));
+    if let Some((kind, number)) = wbs_plugin::process::worker() {
+        if let Some(known) = crate::KINDS.iter().find(|candidate| **candidate == kind) {
+            wbs_plugin::spawn_named(&format!("c303-{kind}{number}"), move || crate::worker::run(known, number));
         }
         return;
     }
     wbs_plugin::register(&C303Plugin);
-    wbs_plugin::params::declare(params());
+    wbs_plugin::params::declare(parameters());
     // A transmitter that is on works with no page open (SEND); else the captioners sleep with the Tap.
-    wbs_common::demand::provide("c303", || crate::units().try_lock().ok().map(|g| g.iter().any(|u| u.enable && u.send)));
+    wbs_common::demand::provide("c303", || crate::units().try_lock().ok().map(|guard| guard.iter().any(|unit| unit.enable && unit.send)));
     wbs_plugin::spawn_named("c303-start", || {
         std::thread::sleep(std::time::Duration::from_secs(3));
         crate::start();
     });
 }
 
-/// Gives the parameters for the registry: c303/stn3/enable …. Why: IS-12, the API card and LOGIC read and set them.
-pub fn params() -> Vec<wbs_plugin::params::Param> {
+/// Gives the parameters for the registry: c303/stn3/enable …. Why: IS-12, the API (Application Programming Interface) card and LOGIC read and set them.
+pub fn parameters() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
-    const M: &str = "c303";
-    const A: &str = "/api/c303";
+    const MODULE: &str = "c303";
+    const ENDPOINT: &str = "/api/c303";
     let mut out = Vec::new();
-    for (i, u) in wbs_rackio::lock(crate::units()).iter().enumerate() {
-        let (id, l) = (&u.id, format!("C303 {}", crate::send::who(&u.id)));
-        out.push(Param::boolean(M, format!("c303/{id}/enable"), format!("{l} · CAPTION")).read(A, format!("/units/{i}/enable")).write(A, format!(r#"{{"id": "{id}", "enable": $v}}"#)));
+    for (index, unit) in wbs_rackio::lock(crate::units()).iter().enumerate() {
+        let (id, label) = (&unit.id, format!("C303 {}", crate::send::who(&unit.id)));
+        out.push(Param::boolean(MODULE, format!("c303/{id}/enable"), format!("{label} · CAPTION")).read(ENDPOINT, format!("/units/{index}/enable")).write(ENDPOINT, format!(r#"{{"id": "{id}", "enable": $v}}"#)));
         if id.starts_with("stn") {
-            out.push(Param::boolean(M, format!("c303/{id}/send"), format!("{l} · SEND")).read(A, format!("/units/{i}/send")).write(A, format!(r#"{{"id": "{id}", "send": $v}}"#)).on_air());
+            out.push(Param::boolean(MODULE, format!("c303/{id}/send"), format!("{label} · SEND")).read(ENDPOINT, format!("/units/{index}/send")).write(ENDPOINT, format!(r#"{{"id": "{id}", "send": $v}}"#)).on_air());
         }
     }
     out

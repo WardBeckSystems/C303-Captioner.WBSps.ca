@@ -13,25 +13,25 @@ use wbs_rackio::lock;
 const LOOK: Duration = Duration::from_millis(150);
 
 /// Reads one talker of GET /api/coms/talk. None: nobody hears it (no destination and not on the air).
-pub(crate) fn talk_of(v: &Value, now: f64) -> Option<Talk> {
-    let to: Vec<String> = v["to"].as_array()?.iter().filter_map(|d| d.as_str().map(String::from)).collect();
-    let air = v["air"] == true;
-    (air || !to.is_empty()).then(|| Talk { flow: v["flow"].as_str().unwrap_or_default().into(), to, air, since: now })
+pub(crate) fn talk_of(value: &Value, now: f64) -> Option<Talk> {
+    let to: Vec<String> = value["to"].as_array()?.iter().filter_map(|destination| destination.as_str().map(String::from)).collect();
+    let air = value["air"] == true;
+    (air || !to.is_empty()).then(|| Talk { flow: value["flow"].as_str().unwrap_or_default().into(), to, air, since: now })
 }
 
 /// Puts the talkers into the C303s. Gives the ids that are on and talk now with a voice.
 pub(crate) fn take(all: &Value, now: f64) -> Vec<String> {
     let mut out = Vec::new();
-    for u in lock(units()).iter_mut() {
-        let mut t = talk_of(&all[&u.id], now);
-        if let (Some(t), Some(old)) = (&mut t, &u.talk) {
-            if t.flow == old.flow {
-                t.since = old.since;
+    for unit in lock(units()).iter_mut() {
+        let mut talk = talk_of(&all[&unit.id], now);
+        if let (Some(talk), Some(old)) = (&mut talk, &unit.talk) {
+            if talk.flow == old.flow {
+                talk.since = old.since;
             }
         }
-        u.talk = t;
-        if u.enable && u.talk.as_ref().is_some_and(|t| !t.flow.is_empty()) {
-            out.push(u.id.clone());
+        unit.talk = talk;
+        if unit.enable && unit.talk.as_ref().is_some_and(|talk| !talk.flow.is_empty()) {
+            out.push(unit.id.clone());
         }
     }
     out
@@ -40,10 +40,10 @@ pub(crate) fn take(all: &Value, now: f64) -> Vec<String> {
 /// Starts the workers that run in this process, and the watch. Why: in a split Tap each C303 is its own process, started
 /// at its first talk (host/racks.toml `lazy`); in one process it is a thread.
 pub(crate) fn start() {
-    let krate = env!("CARGO_PKG_NAME");
-    for (kind, n) in KINDS.iter().flat_map(|k| (1..=EACH).map(move |n| (*k, n))) {
-        if !wbs_plugin::process::worker_elsewhere(krate, kind, n) {
-            wbs_plugin::spawn_named(&format!("c303-{kind}{n}"), move || worker::run(kind, n));
+    let crate_name = env!("CARGO_PKG_NAME");
+    for (kind, number) in KINDS.iter().flat_map(|kind| (1..=EACH).map(move |number| (*kind, number))) {
+        if !wbs_plugin::process::worker_elsewhere(crate_name, kind, number) {
+            wbs_plugin::spawn_named(&format!("c303-{kind}{number}"), move || worker::run(kind, number));
         }
     }
     wbs_plugin::spawn_named("c303-watch", move || {
@@ -56,10 +56,10 @@ pub(crate) fn start() {
                 crate::send::announce(); // Discovery waits some time before it announces anything.
             }
             // A Tap that sleeps moves no audio: nobody can be heard.
-            let all = if wbs_common::demand::awake() { wbs_plugin::route_get("/api/coms/talk", "").and_then(|r| wbs_plugin::params::reply_value(&r)).unwrap_or(Value::Null) } else { Value::Null };
+            let all = if wbs_common::demand::awake() { wbs_plugin::route_get("/api/coms/talk", "").and_then(|reply| wbs_plugin::params::reply_value(&reply)).unwrap_or(Value::Null) } else { Value::Null };
             for id in take(&all, wbs_common::now_f64()) {
                 let Some((kind, n)) = split(&id) else { continue };
-                if !up.contains(&id) && wbs_plugin::process::worker_elsewhere(krate, kind, n) && wbs_plugin::process::wake_worker(krate, kind, n) {
+                if !up.contains(&id) && wbs_plugin::process::worker_elsewhere(crate_name, kind, n) && wbs_plugin::process::wake_worker(crate_name, kind, n) {
                     wbs_log::info("c303", &format!("{id} talks: its captioner runs"));
                     up.insert(id);
                 }
