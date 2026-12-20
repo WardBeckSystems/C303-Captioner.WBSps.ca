@@ -15,7 +15,7 @@ use std::net::{Ipv4Addr, SocketAddrV4};
 use std::sync::Mutex;
 use std::time::Duration;
 use wbs_anc_wire::queue::Queue;
-use wbs_anc_wire::{grain_of, out_socket, st2110_40 as anc, Msg, DEFAULT_PORT, FPS, PT};
+use wbs_anc_wire::{grain_of, out_socket, st2110_40 as anc, TimedRecord, DEFAULT_PORT, FPS, PT};
 use wbs_plugin::services;
 use wbs_rackio::lock;
 
@@ -62,7 +62,7 @@ pub(crate) fn say(id: &str, rows: &[C303Row]) {
     let mut g = lock(&QUEUES);
     let q = g.entry(id.into()).or_default();
     for r in rows {
-        q.push(Msg { sender: sender(id), seq: r.seq, time_ms: (r.at * 1000.0).round().max(0.0) as u64, name: name.clone(), text: r.text.clone() });
+        q.push(TimedRecord { sender: sender(id), sequence: r.seq, time_milliseconds: (r.at * 1000.0).round().max(0.0) as u64, name: name.clone(), text: r.text.clone() });
     }
 }
 
