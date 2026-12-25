@@ -117,8 +117,19 @@ POST /api/c303    {"id": "stn3", "enable": true} | {"id": "stn3", "send": true} 
 ```
 
 - `id`: `stn1` … `stn8` (turrets), `pnl1` … `pnl8` (panels), `line1` … `line8`.
+- `id` `all` changes each C303. SEND then changes only the turrets.
+- `size` is `tiny`, `base` or `small`. `lang` is one of the `langs` of the reply.
+- A wrong body changes nothing. The reply gives the reason.
+- The Tap refuses `"send": true` when its profile does not let it transmit (`refused` in the reply).
 - The settings are in `c303.json` beside the Tap's log.
 - Each CAPTION and SEND is a parameter of the Tap (`c303/stn3/enable`), so IS-12, LOGIC and the API card have it.
+
+The workers of the C303s use two more paths:
+
+```
+GET  /api/c303/ear?id=stn3   {enable, send, size, lang, talk: {flow, to, air, since} | null}
+POST /api/c303/heard         {"id": "stn3", "live": {…}, "rows": […]}   → 204, no content
+```
 
 The speech library (`wbs-speech`) and the ANC wire format are in
 [ANC.WBSps.ca](https://github.com/WardBeckSystems/M5040-ANC.WBSps.ca), which the M5040C uses too.
@@ -146,20 +157,20 @@ Crate [`wbs-c303`](https://github.com/WardBeckSystems/C303-Captioner.WBSps.ca/tr
 | Public item | What it does |
 |---|---|
 | `fn status() -> Value` | Gives the state for GET /api/c303. |
-| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Does one POST /api/c303, saves the settings and answers with the state. |
+| `fn post(object: &Map<String, Value>) -> Result<Value, String>` | Does one POST /api/c303, saves the settings and answers with the state. |
 | `fn devices() -> Vec<wbs_plugin::Device>` | Gives each C303 as a device. |
 | `struct C303Post` (`body`) | The POST /api/c303 body. |
-| `fn parse(d: &Map<String, Value>) -> Result<C303Post, String>` (`body`) | Reads a POST body, whole, before anything changes. |
-| `fn plug()` | Plugs the C303s into the host, and starts them 3 s later, when the MXL engine is up. |
+| `fn parse(object: &Map<String, Value>) -> Result<C303Post, String>` (`body`) | Reads a POST body, whole, before anything changes. |
+| `fn plug()` | Plugs the C303s into the host, and starts them 3 seconds later, when the MXL (Media eXchange Layer) engine is up. |
 | `enum State` (`types`) | What a C303 does now. |
 | `struct C303Row` (`types`) | One caption row: a CEA-608 row of at most 32 characters. |
 | `struct Live` (`types`) | What the worker of a C303 tells about itself. |
 | `struct C303` (`types`) | One C303. |
 | `struct C303Model` (`types`) | A model that a C303 can use. |
-| `struct C303s` (`types`) | The GET /api/c303 reply. |
+| `struct C303Reply` (`types`) | The GET /api/c303 reply. |
 | `const KINDS: [&str; 3] = ["stn", "pnl", "line"]` | The three kinds of talker, and how many of each. |
 | `const EACH: u32 = 8` | How many talkers of each kind. |
-| `const KEEP_S: f64 = 300.0` | The seconds that a row is kept, and the most rows. |
+| `const KEEP_SECONDS: f64 = 300.0` | The seconds that a row is kept, and the most rows. |
 | `const ROWS: usize = 12` | The most rows that a C303 keeps. |
 | `fn split(id: &str) -> Option<(&'static str, u32)>` | Gives the kind and number of an id: "stn3" → ("stn", 3). |
 
@@ -169,10 +180,10 @@ Crate [`wbs-c303`](https://github.com/WardBeckSystems/C303-Captioner.WBSps.ca/tr
 |---|---|---|
 | `c303Html(id, name, rack)` | [web/index.ts](web/index.ts) | Gives the C303 of `id` in its slot. |
 | `const c304Html` | [web/index.ts](web/index.ts) | Gives the C304 of `id`, a strip at `style` on the face of its terminal. |
-| `stateOf(u)` | [web/index.ts](web/index.ts) | Gives the state in words, its colour, and the lamp: green while it hears or writes, red for a fault. |
+| `stateOf(unit)` | [web/index.ts](web/index.ts) | Gives the state in words, its colour, and the lamp: green while it hears or writes, red for a fault. |
 | `paint(root)` | [web/index.ts](web/index.ts) | Writes the state of each C303 and C304 under `root`. |
-| `press(e)` | [web/index.ts](web/index.ts) | Handles a click or a key press on a C303 or a C304. |
-| `api(h)` | [web/index.ts](web/index.ts) | Gives the API call of a control, for the API hover. |
+| `press(clickEvent)` | [web/index.ts](web/index.ts) | Handles a click or a key press on a C303 or a C304. |
+| `api(hovered)` | [web/index.ts](web/index.ts) | Gives the API (Application Programming Interface) call of a control, for the API hover. |
 | `const captioner` | [web/state.ts](web/state.ts) | The one client of the C303s. |
 
 `data-*` handles (the code looks for them): `data-c303`, `data-c303-do`, `data-c303-lamp`, `data-c303-state`, `data-c304`, `data-shown`.
@@ -201,7 +212,7 @@ fn main() {
     let body = serde_json::json!({"id": "stn3", "enable": true, "lang": "fr"});
     let change = parse(body.as_object().unwrap()).expect("a good change");
     assert_eq!(wbs_c303::split(&change.id), Some(("stn", 3))); // ANNOUNCER 3
-    // Said from 10 s to 14 s: each row has at most 32 characters and its own time.
+    // Said from 10 seconds to 14 seconds: each row has at most 32 characters and its own time.
     for (start, end, row) in timed(10.0, 14.0, "Good evening, and welcome to the programme.") {
         println!("{start:.1} to {end:.1} s: {row}");
     }
@@ -250,6 +261,21 @@ node tools/module-test.mjs Captioner.WBSps.ca
 ```
 <!-- /made:test -->
 
+## Install
+
+The engine is part of the Audio Tap, and the face is part of the XTM. There is no separate install for this module.
+
+1. Install the Audio Tap. See [Quick Start](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap#-quick-start).
+2. Open https://xtm.wbsps.ca on the same computer.
+
+To install a changed engine, build the Tap with this repository in `modules/Captioner.WBSps.ca`. Then run
+`linux/install.sh` in the Tap's folder.
+
+## MIDI 2.0
+
+The draft profile is in [midi/README.md](midi/README.md) and [midi/profile.json](midi/profile.json). The tool
+`tools/midi2_profiles.py` of the WBSps.ca workspace writes these files. Do not edit them by hand.
+
 ## Where the words go
 
 | The talker | The words go to |
@@ -266,10 +292,13 @@ node tools/module-test.mjs Captioner.WBSps.ca
 
 ## Each one is independent
 
-Each C303 is a process of the Ward-Beck Audio Tap (`ward-beck-cc-turret-3`), with its own recognizer, model, language,
-switch and fault. If one stops, the others go on.
+Each C303 has its own recognizer, model, language, switch and fault. If one stops, the others go on.
 
-- A process starts when its talker first talks. It lets its model go after two minutes of rest.
+- In a split Tap (`host/racks.toml`), each C303 is a process (for example `ward-beck-cc-turret-3`).
+- In a Tap that runs as one process, each C303 is a thread.
+
+- A process starts when its talker first talks.
+- A C303 lets its model go after two minutes of rest.
 - The recognizer is OpenAI's Whisper in Rust, on this machine. No audio leaves it. A model that is not here yet is
   downloaded one time from huggingface.co.
 - A larger model hears better, works harder and takes more memory.
