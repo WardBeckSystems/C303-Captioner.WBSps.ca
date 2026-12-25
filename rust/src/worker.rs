@@ -228,7 +228,7 @@ fn think(id: &str, shared: &Mutex<Shared>, receiver: &Receiver<(Said, Phrase)>) 
                     model.fetch(&go, &|progress| lock(shared).live.progress = progress)?;
                 }
                 set(State::Loading);
-                Ear::load(&model.dir(), &lang)
+                Ear::load(&model.directory(), &lang)
             })();
             match got {
                 Ok(loaded) => {
