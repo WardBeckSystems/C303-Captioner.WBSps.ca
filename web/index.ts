@@ -19,13 +19,13 @@ import { dotNameSvg, type DotColour } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import { captioner } from './state';
 import type { C303 } from './api-types';
+import { escapeMarkup } from '../../src/core/escape-markup';
 export { captioner };
 
 /** The window of words of a C303: characters across and rows; and of a C304. */
 const WINDOW_COLUMNS = 12, ROWS = 12, REMOTE_COLUMNS = 20, REMOTE_ROWS = 2;
 /** The names of the languages. Why: the Tap gives Whisper's codes. */
 const LANGUAGE_NAMES: Record<string, string> = { en: 'ENGLISH', fr: 'FRANCAIS', es: 'ESPANOL', de: 'DEUTSCH', it: 'ITALIANO', pt: 'PORTUG', nl: 'NEDERL', sv: 'SVENSKA', pl: 'POLSKI', uk: 'UKRAIN', ja: 'JAPANESE', zh: 'CHINESE' };
-const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** Gives the plain name of a talker: ANNOUNCER 3, PANEL 1, LINE 2. */
 const plain = (id: string): string => `${id.startsWith('stn') ? 'ANNOUNCER' : id.startsWith('pnl') ? 'PANEL' : 'LINE'} ${id.replace(/\D/g, '')}`;
@@ -36,11 +36,11 @@ export function c303Html(id: string, name: string, rack = ''): string {
   const key = (action: string, label: string) => `<button type="button" class="wbs-key" data-c303-do="${action}" aria-pressed="false">${label}</button>`;
   const ring = (action: string, title: string) => `<div class="wbs-mod-grp" data-title="${title}"><span class="c303-glass c303-pick" data-c303-do="${action}" role="button" tabindex="0" aria-haspopup="listbox"></span></div>`;
   return `<div class="ir-slot coms-slot c303-slot" data-rack-units="1"${rack ? ` data-rack-break="${rack}"` : ''}>
-    <section class="wbs-mod ir-mod c303" data-c303="${id}" aria-label="${escapeHtml(`C303 ${who} captions`)}">
+    <section class="wbs-mod ir-mod c303" data-c303="${id}" aria-label="${escapeMarkup(`C303 ${who} captions`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>C303</span></div>
       <div class="wbs-mod-does">Captioning</div>
-      <div class="wbs-mod-grp"><span class="c303-glass c303-who" title="${escapeHtml(`${plain(id)}: what this C303 hears`)}">${dotNameSvg(who, WINDOW_COLUMNS, 'red')}</span></div>
-      <div class="wbs-mod-grp c303-words" data-title="CAPTIONS"><div class="c303-glass c303-text" role="log" aria-label="${escapeHtml(`The words of ${who}`)}"></div></div>
+      <div class="wbs-mod-grp"><span class="c303-glass c303-who" title="${escapeMarkup(`${plain(id)}: what this C303 hears`)}">${dotNameSvg(who, WINDOW_COLUMNS, 'red')}</span></div>
+      <div class="wbs-mod-grp c303-words" data-title="CAPTIONS"><div class="c303-glass c303-text" role="log" aria-label="${escapeMarkup(`The words of ${who}`)}"></div></div>
       <div class="wbs-mod-grp" data-title="WHISPER"><div class="c303-state"><i class="c303-lamp" data-c303-lamp="live"></i><span class="c303-glass" data-c303-state></span></div></div>
       <div class="c303-two">${ring('size', 'MODEL')}${ring('lang', 'LANGUAGE')}</div>
       <div class="wbs-mod-grp c303-foot"><div class="wbs-keys" style="--wbs-keys:${air ? 3 : 2}">${key('enable', 'CAPTION')}${air ? key('send', 'SEND') : ''}<button type="button" class="wbs-key" data-c303-do="clear">CLEAR</button></div></div>
@@ -48,7 +48,7 @@ export function c303Html(id: string, name: string, rack = ''): string {
 }
 
 /** Gives the C304 of `id`, a strip at `style` on the face of its terminal. */
-export const c304Html = (id: string, style: string): string => `<div class="c304" data-c304="${id}" style="${style}" role="group" aria-label="${escapeHtml(`C304 remote: captions of ${plain(id)}`)}">
+export const c304Html = (id: string, style: string): string => `<div class="c304" data-c304="${id}" style="${style}" role="group" aria-label="${escapeMarkup(`C304 remote: captions of ${plain(id)}`)}">
   <button type="button" class="wbs-key" data-c303-do="enable" aria-pressed="false">CAPTION</button>
   <i class="c303-lamp" data-c303-lamp="live"></i><span class="c304-no">C304</span>
   <div class="c303-glass c304-text" role="log" aria-label="The last words"></div></div>`;
