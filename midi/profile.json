@@ -30,7 +30,8 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
       "parameters": [
         {
@@ -160,6 +161,253 @@
         {
           "path": "c303/stn8/send",
           "kind": "bool"
+        }
+      ],
+      "blocks": [
+        {
+          "name": "C303/talk",
+          "label": "TALK WATCH",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "C303/enable",
+          "label": "CAPTION ON",
+          "role": "switch",
+          "parameters": [
+            "c303/stn1/enable",
+            "c303/stn2/enable",
+            "c303/stn3/enable",
+            "c303/stn4/enable",
+            "c303/stn5/enable",
+            "c303/stn6/enable",
+            "c303/stn7/enable",
+            "c303/stn8/enable",
+            "c303/pnl1/enable",
+            "c303/pnl2/enable",
+            "c303/pnl3/enable",
+            "c303/pnl4/enable",
+            "c303/pnl5/enable",
+            "c303/pnl6/enable",
+            "c303/pnl7/enable",
+            "c303/pnl8/enable",
+            "c303/line1/enable",
+            "c303/line2/enable",
+            "c303/line3/enable",
+            "c303/line4/enable",
+            "c303/line5/enable",
+            "c303/line6/enable",
+            "c303/line7/enable",
+            "c303/line8/enable"
+          ]
+        },
+        {
+          "name": "C303/voice",
+          "label": "TALKER FLOW",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "C303/mono",
+          "label": "MONO SUM",
+          "role": "mixer",
+          "parameters": []
+        },
+        {
+          "name": "C303/resample",
+          "label": "RESAMPLE 16K",
+          "role": "filter",
+          "parameters": []
+        },
+        {
+          "name": "C303/cutter",
+          "label": "PHRASE CUT",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "C303/phrases",
+          "label": "PHRASE QUEUE",
+          "role": "store",
+          "parameters": []
+        },
+        {
+          "name": "C303/mel",
+          "label": "LOG MEL",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "C303/encoder",
+          "label": "WHISPER ENCODER",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "C303/decoder",
+          "label": "WHISPER DECODER",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "C303/sure",
+          "label": "CONFIDENCE GATE",
+          "role": "dynamics",
+          "parameters": []
+        },
+        {
+          "name": "C303/rows",
+          "label": "TIMED ROWS",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "C303/store",
+          "label": "CAPTION ROWS",
+          "role": "store",
+          "parameters": []
+        },
+        {
+          "name": "C303/panels",
+          "label": "TO PANELS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "C303/queue",
+          "label": "CAPTION QUEUE",
+          "role": "store",
+          "parameters": []
+        },
+        {
+          "name": "C303/packets",
+          "label": "ANC PACKETS",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "C303/mxl",
+          "label": "MXL DATA FLOW",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "C303/send",
+          "label": "ST 2110-40 SEND",
+          "role": "switch",
+          "parameters": [
+            "c303/stn1/send",
+            "c303/stn2/send",
+            "c303/stn3/send",
+            "c303/stn4/send",
+            "c303/stn5/send",
+            "c303/stn6/send",
+            "c303/stn7/send",
+            "c303/stn8/send"
+          ]
+        },
+        {
+          "name": "C303/network",
+          "label": "ANC MULTICAST",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "C303/talk",
+          "destination": "C303/enable",
+          "control": true
+        },
+        {
+          "source": "C303/enable",
+          "destination": "C303/voice",
+          "control": true
+        },
+        {
+          "source": "C303/talk",
+          "destination": "C303/voice",
+          "control": true
+        },
+        {
+          "source": "C303/voice",
+          "destination": "C303/mono",
+          "control": false
+        },
+        {
+          "source": "C303/mono",
+          "destination": "C303/resample",
+          "control": false
+        },
+        {
+          "source": "C303/resample",
+          "destination": "C303/cutter",
+          "control": false
+        },
+        {
+          "source": "C303/cutter",
+          "destination": "C303/phrases",
+          "control": false
+        },
+        {
+          "source": "C303/phrases",
+          "destination": "C303/mel",
+          "control": false
+        },
+        {
+          "source": "C303/mel",
+          "destination": "C303/encoder",
+          "control": false
+        },
+        {
+          "source": "C303/encoder",
+          "destination": "C303/decoder",
+          "control": false
+        },
+        {
+          "source": "C303/decoder",
+          "destination": "C303/sure",
+          "control": false
+        },
+        {
+          "source": "C303/sure",
+          "destination": "C303/rows",
+          "control": false
+        },
+        {
+          "source": "C303/rows",
+          "destination": "C303/store",
+          "control": false
+        },
+        {
+          "source": "C303/rows",
+          "destination": "C303/panels",
+          "control": false
+        },
+        {
+          "source": "C303/rows",
+          "destination": "C303/queue",
+          "control": false
+        },
+        {
+          "source": "C303/queue",
+          "destination": "C303/packets",
+          "control": false
+        },
+        {
+          "source": "C303/packets",
+          "destination": "C303/mxl",
+          "control": false
+        },
+        {
+          "source": "C303/packets",
+          "destination": "C303/send",
+          "control": false
+        },
+        {
+          "source": "C303/send",
+          "destination": "C303/network",
+          "control": false
         }
       ]
     }

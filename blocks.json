@@ -1,0 +1,252 @@
+{
+ "format": 1,
+ "devices": [
+  {
+   "device": "C303",
+   "title": "Captioning Module",
+   "plugin": "c303",
+   "source": [
+    "rust/src/worker.rs",
+    "rust/src/watch.rs",
+    "rust/src/api.rs",
+    "rust/src/send.rs",
+    "rust/src/plugin.rs",
+    "rust/Cargo.toml (wbs-speech and wbs-anc-wire of M5040-ANC)",
+    "module.json"
+   ],
+   "blocks": [
+    {
+     "id": "talk",
+     "label": "TALK WATCH",
+     "role": "control",
+     "does": "reads /api/coms/talk every 150 ms: which flow the talker has, whom they talk to and whether the microphone is on air"
+    },
+    {
+     "id": "enable",
+     "label": "CAPTION ON",
+     "role": "switch",
+     "does": "one captioner for each of 8 turrets, 8 panels and 8 lines; off lets the model and the waiting phrases go",
+     "parameters": [
+      "c303/stn1/enable",
+      "c303/stn2/enable",
+      "c303/stn3/enable",
+      "c303/stn4/enable",
+      "c303/stn5/enable",
+      "c303/stn6/enable",
+      "c303/stn7/enable",
+      "c303/stn8/enable",
+      "c303/pnl1/enable",
+      "c303/pnl2/enable",
+      "c303/pnl3/enable",
+      "c303/pnl4/enable",
+      "c303/pnl5/enable",
+      "c303/pnl6/enable",
+      "c303/pnl7/enable",
+      "c303/pnl8/enable",
+      "c303/line1/enable",
+      "c303/line2/enable",
+      "c303/line3/enable",
+      "c303/line4/enable",
+      "c303/line5/enable",
+      "c303/line6/enable",
+      "c303/line7/enable",
+      "c303/line8/enable"
+     ]
+    },
+    {
+     "id": "voice",
+     "label": "TALKER FLOW",
+     "role": "input",
+     "does": "the flow of the talker, 1 to the allowed channel count; starts up to 2 s back, plus 0.25 s before the talk began"
+    },
+    {
+     "id": "mono",
+     "label": "MONO SUM",
+     "role": "mixer",
+     "does": "the average of the channels"
+    },
+    {
+     "id": "resample",
+     "label": "RESAMPLE 16K",
+     "role": "filter",
+     "does": "windowed-sinc resampler to 16 kHz, cut at 0.9 of the narrower band"
+    },
+    {
+     "id": "cutter",
+     "label": "PHRASE CUT",
+     "role": "detector",
+     "does": "30 ms frames; speech is over -50 dBFS and 9 dB over the noise floor; ends after 0.4 s quiet, 0.3 s padding, cut at 5 s, at least 0.25 s of speech"
+    },
+    {
+     "id": "phrases",
+     "label": "PHRASE QUEUE",
+     "role": "store",
+     "does": "16 phrases (more are dropped and counted); waiting phrases of the same talk are joined up to 18 s"
+    },
+    {
+     "id": "mel",
+     "label": "LOG MEL",
+     "role": "processor",
+     "does": "80 band mel spectrogram, at least 10 s of window"
+    },
+    {
+     "id": "encoder",
+     "label": "WHISPER ENCODER",
+     "role": "processor",
+     "does": "Whisper tiny, base (default) or small, on the processor, at most 2 threads"
+    },
+    {
+     "id": "decoder",
+     "label": "WHISPER DECODER",
+     "role": "processor",
+     "does": "greedy: the most probable token at each step, up to 8 a second plus 24"
+    },
+    {
+     "id": "sure",
+     "label": "CONFIDENCE GATE",
+     "role": "dynamics",
+     "does": "nothing is written under a mean log probability of -1.0, or under -0.4 when no-speech is over 0.6; a run said 3 times or more is kept once"
+    },
+    {
+     "id": "rows",
+     "label": "TIMED ROWS",
+     "role": "processor",
+     "does": "rows of at most 32 characters, timed by their share of the letters"
+    },
+    {
+     "id": "store",
+     "label": "CAPTION ROWS",
+     "role": "store",
+     "does": "the last 12 rows, at most 300 s old, in /api/c303"
+    },
+    {
+     "id": "panels",
+     "label": "TO PANELS",
+     "role": "output",
+     "does": "the text, sent to the talked-to people through /api/anc"
+    },
+    {
+     "id": "queue",
+     "label": "CAPTION QUEUE",
+     "role": "store",
+     "does": "turrets on air only: CEA-608 (Consumer Electronics Association caption standard) pairs and a text record sent 5 times"
+    },
+    {
+     "id": "packets",
+     "label": "ANC PACKETS",
+     "role": "processor",
+     "does": "one tick each 40 ms: a caption distribution packet on line 10, up to 3 text records on line 12 every third tick"
+    },
+    {
+     "id": "mxl",
+     "label": "MXL DATA FLOW",
+     "role": "output",
+     "does": "written when the MXL SDK (software development kit) is loaded"
+    },
+    {
+     "id": "send",
+     "label": "ST 2110-40 SEND",
+     "role": "switch",
+     "does": "SEND sends the packets as RTP (Real-time Transport Protocol) to 239.40.host.10+turret",
+     "parameters": [
+      "c303/stn1/send",
+      "c303/stn2/send",
+      "c303/stn3/send",
+      "c303/stn4/send",
+      "c303/stn5/send",
+      "c303/stn6/send",
+      "c303/stn7/send",
+      "c303/stn8/send"
+     ]
+    },
+    {
+     "id": "network",
+     "label": "ANC MULTICAST",
+     "role": "output",
+     "does": "SMPTE 291 ancillary data over UDP, announced by SAP (Session Announcement Protocol)"
+    }
+   ],
+   "connections": [
+    [
+     "talk",
+     "enable",
+     "control"
+    ],
+    [
+     "enable",
+     "voice",
+     "control"
+    ],
+    [
+     "talk",
+     "voice",
+     "control"
+    ],
+    [
+     "voice",
+     "mono"
+    ],
+    [
+     "mono",
+     "resample"
+    ],
+    [
+     "resample",
+     "cutter"
+    ],
+    [
+     "cutter",
+     "phrases"
+    ],
+    [
+     "phrases",
+     "mel"
+    ],
+    [
+     "mel",
+     "encoder"
+    ],
+    [
+     "encoder",
+     "decoder"
+    ],
+    [
+     "decoder",
+     "sure"
+    ],
+    [
+     "sure",
+     "rows"
+    ],
+    [
+     "rows",
+     "store"
+    ],
+    [
+     "rows",
+     "panels"
+    ],
+    [
+     "rows",
+     "queue"
+    ],
+    [
+     "queue",
+     "packets"
+    ],
+    [
+     "packets",
+     "mxl"
+    ],
+    [
+     "packets",
+     "send"
+    ],
+    [
+     "send",
+     "network"
+    ]
+   ]
+  }
+ ]
+}

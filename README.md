@@ -1,5 +1,56 @@
 # C303 Captioning Module
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### C303 Captioning Module
+
+```mermaid
+flowchart LR
+    C303__talk[["TALK WATCH"]]
+    C303__enable{{"CAPTION ON"}}
+    C303__voice(["TALKER FLOW"])
+    C303__mono(("MONO SUM"))
+    C303__resample["RESAMPLE 16K"]
+    C303__cutter>"PHRASE CUT"]
+    C303__phrases[("PHRASE QUEUE")]
+    C303__mel["LOG MEL"]
+    C303__encoder["WHISPER ENCODER"]
+    C303__decoder["WHISPER DECODER"]
+    C303__sure["CONFIDENCE GATE"]
+    C303__rows["TIMED ROWS"]
+    C303__store[("CAPTION ROWS")]
+    C303__panels(["TO PANELS"])
+    C303__queue[("CAPTION QUEUE")]
+    C303__packets["ANC PACKETS"]
+    C303__mxl(["MXL DATA FLOW"])
+    C303__send{{"ST 2110-40 SEND"}}
+    C303__network(["ANC MULTICAST"])
+    C303__talk -.-> C303__enable
+    C303__enable -.-> C303__voice
+    C303__talk -.-> C303__voice
+    C303__voice --> C303__mono
+    C303__mono --> C303__resample
+    C303__resample --> C303__cutter
+    C303__cutter --> C303__phrases
+    C303__phrases --> C303__mel
+    C303__mel --> C303__encoder
+    C303__encoder --> C303__decoder
+    C303__decoder --> C303__sure
+    C303__sure --> C303__rows
+    C303__rows --> C303__store
+    C303__rows --> C303__panels
+    C303__rows --> C303__queue
+    C303__queue --> C303__packets
+    C303__packets --> C303__mxl
+    C303__packets --> C303__send
+    C303__send --> C303__network
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
