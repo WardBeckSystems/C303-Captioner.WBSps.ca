@@ -12,7 +12,7 @@
  * terminal").
  *
  * Each face is drawn one time and starts dark; `paint` writes what changed. Why: a word must not draw a module again.
- * Used by: COMS.WBSps.ca/web, through src/app/captioner-feed.ts.
+ * Used by: SUB MODULE - COMS.WBSps.ca/web, through src/app/captioner-feed.ts.
  */
 import type { ApiTarget } from '../../src/app/api-hover';
 import { dotNameSvg, type DotColour } from '../../src/views/xtm/lib/dot-name';
