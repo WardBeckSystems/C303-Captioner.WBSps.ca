@@ -65,7 +65,7 @@ fn a_worker_gets_its_talker_and_its_report_comes_to_its_own_unit() {
     let ear = api::ear("line7");
     assert_eq!((&ear["talk"]["since"], &ear["talk"]["to"]), (&json!(10.0), &json!(["pnl2"])), "the same voice: since it began");
     assert!(api::ear("line6")["talk"].is_null());
-    let at = wbs_common::now_f64();
+    let at = wbs_common::now_seconds();
     api::heard(&json!({"id": "line7", "live": types::Live { state: types::State::Listening, ..Default::default() }, "rows": [{"seq": 1, "at": at, "end": at, "text": "STAND BY", "to": ["pnl2"], "air": false}]}));
     let state = status();
     let by = |id: &str| state["units"].as_array().unwrap().iter().find(|unit| unit["id"] == id).unwrap().clone();
@@ -79,7 +79,7 @@ fn the_end_of_the_talk_ends_the_phrase() {
     let mut voice = Voice::open("no-such-flow", Said::default(), 0.0);
     let rate = wbs_speech::cut::RATE;
     let tone: Vec<f32> = (0..rate).map(|index| 0.3 * (index as f32 * 0.2).sin()).collect();
-    assert!(voice.cutter.push(&tone, wbs_common::now_f64()).is_empty(), "still talking");
+    assert!(voice.cutter.push(&tone, wbs_common::now_seconds()).is_empty(), "still talking");
     let phrases = voice.end();
     assert_eq!(phrases.len(), 1);
     assert!(phrases[0].pcm.len() >= rate, "the whole word");

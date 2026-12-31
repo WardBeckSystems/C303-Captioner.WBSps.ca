@@ -15,7 +15,7 @@ use std::net::{Ipv4Addr, SocketAddrV4};
 use std::sync::Mutex;
 use std::time::Duration;
 use wbs_anc_wire::queue::Queue;
-use wbs_anc_wire::{grain_of, out_socket, st2110_40 as anc, TimedRecord, DEFAULT_PORT, FPS, PT};
+use wbs_anc_wire::{grain_of, out_socket, st2110_40 as anc, TimedRecord, DEFAULT_PORT, FPS, PAYLOAD_TYPE};
 use wbs_plugin::services;
 use wbs_rackio::lock;
 
@@ -27,7 +27,7 @@ static QUEUES: Mutex<BTreeMap<String, Queue>> = Mutex::new(BTreeMap::new());
 /// Gives the group of a turret's captions: 239.40.<host octet 4>.11 … .18. None: a panel or a line is never on the air.
 pub(crate) fn group(id: &str) -> Option<Ipv4Addr> {
     match split(id) {
-        Some(("stn", n)) => Some(Ipv4Addr::new(239, 40, wbs_net::host_v4().octets()[3], 10 + n as u8)),
+        Some(("stn", n)) => Some(Ipv4Addr::new(239, 40, wbs_net::host_ip_version_4().octets()[3], 10 + n as u8)),
         _ => None,
     }
 }
@@ -41,7 +41,7 @@ pub(crate) fn destination_text(group: Ipv4Addr) -> String {
 }
 /// Gives the sender id of a C303, the same after a restart.
 fn sender(id: &str) -> u32 {
-    wbs_sdp::fnv(&format!("c303-{id}-{}", wbs_net::host_v4())).max(1)
+    wbs_sdp::fnv(&format!("c303-{id}-{}", wbs_net::host_ip_version_4())).max(1)
 }
 /// Gives the plain name of a talker: ANNOUNCER 3, PANEL 1, LINE 2.
 pub(crate) fn who(id: &str) -> String {
@@ -69,7 +69,7 @@ pub(crate) fn say(id: &str, rows: &[C303Row]) {
 /// The loop of one C303: sends what waits.
 pub(crate) fn pace(id: &str, shared: &Mutex<Shared>) {
     let Some(group) = group(id) else { return };
-    let key = format!("c303-{id}:{}", wbs_net::host_v4());
+    let key = format!("c303-{id}:{}", wbs_net::host_ip_version_4());
     let label = format!("C303 {} CAPTIONS", who(id));
     let (mut sequence, mut socket) = (0u16, None);
     while !wbs_common::is_shutting_down() {
@@ -104,8 +104,8 @@ pub(crate) fn pace(id: &str, shared: &Mutex<Shared>) {
             socket = out_socket().map_err(|error| lock(shared).live.error = format!("socket: {error}")).ok();
         }
         if let Some(bound_socket) = &socket {
-            let timestamp = ((wbs_common::current_tai_ns() as u128 * 90_000 / 1_000_000_000) & 0xFFFF_FFFF) as u32;
-            let mut packet = anc::rtp_header(true, PT, sequence, timestamp, sender(id)).to_vec();
+            let timestamp = ((wbs_common::current_tai_nanoseconds() as u128 * 90_000 / 1_000_000_000) & 0xFFFF_FFFF) as u32;
+            let mut packet = anc::rtp_header(true, PAYLOAD_TYPE, sequence, timestamp, sender(id)).to_vec();
             packet.extend_from_slice(&anc::payload(0, 0, &packets));
             sequence = sequence.wrapping_add(1);
             match bound_socket.send_to(&packet, SocketAddrV4::new(destination(group), DEFAULT_PORT)) {
@@ -118,13 +118,13 @@ pub(crate) fn pace(id: &str, shared: &Mutex<Shared>) {
 
 /// Gives the SDP (Session Description Protocol) of a turret's captions (ST 2110-40).
 fn sdp(group: Ipv4Addr, title: &str) -> String {
-    let host = wbs_net::host_v4();
+    let host = wbs_net::host_ip_version_4();
     let session = wbs_sdp::fnv(&format!("c303{group}{DEFAULT_PORT}"));
-    let reference_clock = wbs_net::refclk(services::aoip().ptp_leader());
+    let reference_clock = wbs_net::reference_clock(services::aoip().ptp_leader());
     format!(
         "v=0\r\no=- {session} 1 IN IP4 {host}\r\ns={title}\r\ni=Ward-Beck C303 closed captions of an announcer: speech to text as timed ST 2110-40 ancillary data and CEA-608\r\n\
-         c=IN IP4 {group}/32\r\nt=0 0\r\na=clock-domain:PTPv2 0\r\nm=video {DEFAULT_PORT} RTP/AVP {PT}\r\nc=IN IP4 {group}/32\r\n\
-         a=source-filter: incl IN IP4 {group} {host}\r\na=rtpmap:{PT} smpte291/90000\r\na=fmtp:{PT} DID_SDID={{0x61,0x01}};DID_SDID={{0x50,0x02}};exactframerate={FPS}\r\n\
+         c=IN IP4 {group}/32\r\nt=0 0\r\na=clock-domain:PTPv2 0\r\nm=video {DEFAULT_PORT} RTP/AVP {PAYLOAD_TYPE}\r\nc=IN IP4 {group}/32\r\n\
+         a=source-filter: incl IN IP4 {group} {host}\r\na=rtpmap:{PAYLOAD_TYPE} smpte291/90000\r\na=fmtp:{PAYLOAD_TYPE} DID_SDID={{0x61,0x01}};DID_SDID={{0x50,0x02}};exactframerate={FPS}\r\n\
          a=ts-refclk:{reference_clock}\r\na=mediaclk:direct=0\r\n"
     )
 }

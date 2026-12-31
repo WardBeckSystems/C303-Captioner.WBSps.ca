@@ -37,7 +37,7 @@ fn one(unit: &Unit, now: f64) -> types::C303 {
 
 /// Gives the state for GET /api/c303.
 pub fn status() -> Value {
-    let now = wbs_common::now_f64();
+    let now = wbs_common::now_seconds();
     let mut guard = lock(units());
     guard.iter_mut().for_each(|unit| unit.purge(now));
     let all = types::C303Reply {
@@ -64,11 +64,11 @@ pub(crate) fn heard(report: &Value) {
     let Some(unit) = report["id"].as_str().and_then(|id| guard.iter_mut().find(|candidate| candidate.id == id)) else { return };
     if let Ok(live) = serde_json::from_value(report["live"].clone()) {
         unit.live = live;
-        unit.seen = wbs_common::now_f64();
+        unit.seen = wbs_common::now_seconds();
     }
     if unit.enable {
         unit.rows.extend(serde_json::from_value::<Vec<types::C303Row>>(report["rows"].clone()).unwrap_or_default());
-        unit.purge(wbs_common::now_f64());
+        unit.purge(wbs_common::now_seconds());
     }
 }
 

@@ -13,8 +13,8 @@ use serde_json::{json, Value};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use wbs_rackio::{lock, Reader, MAX_BLOCK, MAX_CHANNELS};
-use wbs_speech::cut::{Cutter, Phrase, To16k, RATE};
+use wbs_rackio::{lock, Reader, MAXIMUM_BLOCK, MAXIMUM_CHANNELS};
+use wbs_speech::cut::{Cutter, Phrase, To16Kilohertz, RATE};
 use wbs_speech::model::Model;
 use wbs_speech::rows::timed;
 use wbs_speech::whisper::{pool, Ear, CATCH_SECONDS};
@@ -58,40 +58,40 @@ pub(crate) struct Voice {
     flow: String,
     pub(crate) said: Said,
     voice: Option<(Reader, usize)>,
-    to_16_kilohertz: To16k,
+    to_16_kilohertz: To16Kilohertz,
     pub(crate) cutter: Cutter,
 }
 
 impl Voice {
     /// Opens the voice `flow` at the time `since` (unix seconds).
     pub(crate) fn open(flow: &str, said: Said, since: f64) -> Voice {
-        let voice = Reader::open(flow).filter(|reader| (1..=MAX_CHANNELS).contains(&reader.channels())).map(|reader| {
-            let length = reader.len().max(1);
-            let back = ((reader.rate() as f64 * (wbs_common::now_f64() - since + BEFORE_SECONDS).clamp(0.0, BACK_SECONDS)) as usize).min(length / 2);
+        let voice = Reader::open(flow).filter(|reader| (1..=MAXIMUM_CHANNELS).contains(&reader.channels())).map(|reader| {
+            let length = reader.ring_length().max(1);
+            let back = ((reader.rate() as f64 * (wbs_common::now_seconds() - since + BEFORE_SECONDS).clamp(0.0, BACK_SECONDS)) as usize).min(length / 2);
             let at = (reader.head().unwrap_or(0) + length - back) % length;
             (reader, at)
         });
         let rate = voice.as_ref().map_or(48_000, |opened| opened.0.rate());
-        Voice { flow: flow.into(), said, voice, to_16_kilohertz: To16k::new(rate), cutter: Cutter::default() }
+        Voice { flow: flow.into(), said, voice, to_16_kilohertz: To16Kilohertz::new(rate), cutter: Cutter::default() }
     }
     /// Reads what is new. Gives the phrases that ended.
     fn read(&mut self) -> Vec<Phrase> {
         let mut out = Vec::new();
         let Some((reader, cursor)) = self.voice.as_mut() else { return out };
-        let length = reader.len().max(1);
+        let length = reader.ring_length().max(1);
         let Some(head) = reader.head() else { return out };
         let mut left = (head + length - *cursor) % length;
         if left > length / 5 * 4 {
-            (*cursor, left) = ((head + length - MAX_BLOCK) % length, MAX_BLOCK);
+            (*cursor, left) = ((head + length - MAXIMUM_BLOCK) % length, MAXIMUM_BLOCK);
         }
         while left > 0 {
-            let count = left.min(MAX_BLOCK);
+            let count = left.min(MAXIMUM_BLOCK);
             let block = reader.read(*cursor, count);
             *cursor = (*cursor + count) % length;
             left -= count;
             let scale = 1.0 / block.len().max(1) as f32;
             let mono: Vec<f32> = (0..block.first().map_or(0, Vec::len)).map(|index| block.iter().map(|channel| channel[index]).sum::<f32>() * scale).collect();
-            let at = wbs_common::now_f64() - left as f64 / reader.rate().max(1) as f64;
+            let at = wbs_common::now_seconds() - left as f64 / reader.rate().max(1) as f64;
             out.extend(self.cutter.push(&self.to_16_kilohertz.push(&mono), at));
         }
         out
@@ -99,7 +99,7 @@ impl Voice {
     /// Ends the phrase that is being said: the talk is over, or goes to other people.
     pub(crate) fn end(&mut self) -> Vec<Phrase> {
         let mut out = self.read();
-        out.extend(self.cutter.push(&vec![0.0; RATE * 6 / 10], wbs_common::now_f64() + 0.6));
+        out.extend(self.cutter.push(&vec![0.0; RATE * 6 / 10], wbs_common::now_seconds() + 0.6));
         self.cutter = Cutter::default();
         out
     }
@@ -109,7 +109,7 @@ impl Voice {
 pub(crate) fn run(kind: &'static str, number: u32) {
     let id = format!("{kind}{number}");
     // The row numbers start from the clock. Why: a receiver drops a number that it has seen.
-    let shared = Arc::new(Mutex::new(Shared { sequence: wbs_common::now_f64() as u32, ..Shared::default() }));
+    let shared = Arc::new(Mutex::new(Shared { sequence: wbs_common::now_seconds() as u32, ..Shared::default() }));
     let (sender, receiver) = std::sync::mpsc::sync_channel(16);
     {
         let (for_whisper, for_captions) = ((id.clone(), shared.clone()), (id.clone(), shared.clone()));
@@ -156,7 +156,7 @@ pub(crate) fn run(kind: &'static str, number: u32) {
                     (None, slot) => *slot = None,
                 }
             } else if let Some(current) = voice.as_mut().filter(|candidate| candidate.voice.is_none()) {
-                *current = Voice::open(&current.flow.clone(), current.said.clone(), wbs_common::now_f64()); // Its flow was not there yet.
+                *current = Voice::open(&current.flow.clone(), current.said.clone(), wbs_common::now_seconds()); // Its flow was not there yet.
             }
             report(&id, &shared, &mut told);
         }
@@ -232,7 +232,7 @@ fn think(id: &str, shared: &Mutex<Shared>, receiver: &Receiver<(Said, Phrase)>) 
             })();
             match got {
                 Ok(loaded) => {
-                    wbs_log::info("c303", &format!("{id}: its own whisper-{} is loaded", model.name()));
+                    wbs_log::information("c303", &format!("{id}: its own whisper-{} is loaded", model.name()));
                     lock(shared).live.error.clear();
                     (ear, retry) = (Some((key, loaded)), None);
                 }
@@ -281,7 +281,7 @@ fn think(id: &str, shared: &Mutex<Shared>, receiver: &Receiver<(Said, Phrase)>) 
 fn wrote(id: &str, shared: &Mutex<Shared>, said: &Said, phrase: &Phrase, text: &str) {
     let rows: Vec<types::C303Row> = {
         let mut guard = lock(shared);
-        guard.live.lag_seconds = ((wbs_common::now_f64() - phrase.end) * 10.0).round() / 10.0;
+        guard.live.lag_seconds = ((wbs_common::now_seconds() - phrase.end) * 10.0).round() / 10.0;
         guard.live.error.clear();
         let rows: Vec<_> = timed(phrase.at, phrase.end, text).into_iter().map(|(at, end, text)| {
             guard.sequence = guard.sequence.wrapping_add(1);

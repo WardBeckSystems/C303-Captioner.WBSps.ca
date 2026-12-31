@@ -57,10 +57,10 @@ pub(crate) fn start() {
             }
             // A Tap that sleeps moves no audio: nobody can be heard.
             let all = if wbs_common::demand::awake() { wbs_plugin::route_get("/api/coms/talk", "").and_then(|reply| wbs_plugin::params::reply_value(&reply)).unwrap_or(Value::Null) } else { Value::Null };
-            for id in take(&all, wbs_common::now_f64()) {
+            for id in take(&all, wbs_common::now_seconds()) {
                 let Some((kind, n)) = split(&id) else { continue };
                 if !up.contains(&id) && wbs_plugin::process::worker_elsewhere(crate_name, kind, n) && wbs_plugin::process::wake_worker(crate_name, kind, n) {
-                    wbs_log::info("c303", &format!("{id} talks: its captioner runs"));
+                    wbs_log::information("c303", &format!("{id} talks: its captioner runs"));
                     up.insert(id);
                 }
             }
