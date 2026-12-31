@@ -1,0 +1,128 @@
+{
+  "modules": [
+    {
+      "model": "C303",
+      "name": "Captioning Module",
+      "purpose": "The C303 writes what one talker says. Use it when a person in the intercom cannot hear well, or when you need captions of an announcer on the air.",
+      "works": "Each talker has a C303: each announcer, each panel and each line. The Audio Tap listens to the microphone of that talker and changes the speech to text on this computer. No sound leaves the computer. Words that go on the air are bright green. Words that go only to other people are dim, with a bar at the left. The C304 on the terminal of the talker has the same CAPTION key.",
+      "controls": [
+        {
+          "name": "Talker screen",
+          "does": "Shows the name of the talker that this module hears.",
+          "match": [
+            ".c303-who"
+          ]
+        },
+        {
+          "name": "CAPTIONS",
+          "does": "Shows the last words, the newest at the bottom.",
+          "match": [
+            ".c303-text"
+          ]
+        },
+        {
+          "name": "WHISPER lamp",
+          "does": "Green while it hears the talker. Red for a fault.",
+          "match": [
+            "[data-c303-lamp=\"live\"]"
+          ]
+        },
+        {
+          "name": "WHISPER",
+          "does": "Shows the state: READY, LISTENING, WRITING, LOADING, LOAD with a % for the download, or FAULT.",
+          "match": [
+            "[data-c303-state]"
+          ]
+        },
+        {
+          "name": "MODEL",
+          "does": "Selects TINY, BASE or SMALL. A larger model hears better and needs more of the computer. The list gives its size in MB.",
+          "match": [
+            "[data-c303-do=\"size\"]"
+          ]
+        },
+        {
+          "name": "LANGUAGE",
+          "does": "Selects the language that the talker speaks.",
+          "match": [
+            "[data-c303-do=\"lang\"]"
+          ]
+        },
+        {
+          "name": "CAPTION",
+          "does": "Turns the captions on or off. The key lights while it is on. It starts off.",
+          "match": [
+            "[data-c303-do=\"enable\"]"
+          ]
+        },
+        {
+          "name": "SEND",
+          "does": "Sends the captions that go on the air to the network, as SMPTE ST 2110-40. Only the modules of the announcers have this key.",
+          "match": [
+            "[data-c303-do=\"send\"]"
+          ]
+        },
+        {
+          "name": "CLEAR",
+          "does": "Takes the words away.",
+          "match": [
+            "[data-c303-do=\"clear\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "read what a talker says",
+          "steps": [
+            "Find the C303 with the name of the talker.",
+            "Click LANGUAGE and pick the spoken language.",
+            "Push CAPTION until it lights.",
+            "Wait until WHISPER shows READY.",
+            "Ask the talker to speak and read CAPTIONS."
+          ],
+          "result": "The words come into CAPTIONS a short time after the speech."
+        },
+        {
+          "title": "send the captions of an announcer to the network",
+          "steps": [
+            "Push CAPTION on the C303 of the announcer.",
+            "Push SEND until it lights.",
+            "Open the ANC bucket and set the SOURCE of the M5040R to this stream."
+          ],
+          "result": "The M5040R shows the captions of the announcer."
+        },
+        {
+          "title": "get better words",
+          "steps": [
+            "Click MODEL and pick the next larger model.",
+            "Wait while WHISPER shows LOAD and a %.",
+            "Ask the talker to speak again."
+          ],
+          "result": "The captions have fewer wrong words, but the computer works harder."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "WHISPER shows LOAD and a % for a long time.",
+          "cause": "The model comes from the internet the first time, up to about 1000 MB.",
+          "remedy": "Wait, or pick TINY, which is smaller."
+        },
+        {
+          "sign": "Phrases are missing.",
+          "cause": "The computer is too slow for this model.",
+          "remedy": "Pick a smaller model at MODEL."
+        },
+        {
+          "sign": "The words make no sense.",
+          "cause": "LANGUAGE is not the language that the talker speaks.",
+          "remedy": "Click LANGUAGE and pick the correct one."
+        },
+        {
+          "sign": "The screens show NO TAP.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    }
+  ]
+}

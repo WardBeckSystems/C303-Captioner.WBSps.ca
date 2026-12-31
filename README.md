@@ -68,6 +68,71 @@ There are 24 C303s: one for each M7886 turret, each M7880 panel and each line.
 | **C303** | The last module of each turret's bucket. A bucket each for the panels and the lines | The words, the state, MODEL, LANGUAGE, CAPTION (on or off), SEND (turrets), CLEAR |
 | **C304** | A strip on the M7886 turret and the M7880 panel, also in their own windows | CAPTION of its C303, a lamp and the last words |
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### C303 Captioning Module
+
+#### What it is for
+
+The C303 writes what one talker says. Use it when a person in the intercom cannot hear well, or when you need captions of an announcer on the air.
+
+#### How it works
+
+Each talker has a C303: each announcer, each panel and each line. The Audio Tap listens to the microphone of that talker and changes the speech to text on this computer. No sound leaves the computer. Words that go on the air are bright green. Words that go only to other people are dim, with a bar at the left. The C304 on the terminal of the talker has the same CAPTION key.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Talker screen** | Shows the name of the talker that this module hears. |
+| 2 | **CAPTIONS** | Shows the last words, the newest at the bottom. |
+| 3 | **WHISPER lamp** | Green while it hears the talker. Red for a fault. |
+| 4 | **WHISPER** | Shows the state: READY, LISTENING, WRITING, LOADING, LOAD with a % for the download, or FAULT. |
+| 5 | **MODEL** | Selects TINY, BASE or SMALL. A larger model hears better and needs more of the computer. The list gives its size in MB. |
+| 6 | **LANGUAGE** | Selects the language that the talker speaks. |
+| 7 | **CAPTION** | Turns the captions on or off. The key lights while it is on. It starts off. |
+| 8 | **SEND** | Sends the captions that go on the air to the network, as SMPTE ST 2110-40. Only the modules of the announcers have this key. |
+| 9 | **CLEAR** | Takes the words away. |
+
+#### How to read what a talker says
+
+1. Find the C303 with the name of the talker.
+2. Click LANGUAGE and pick the spoken language.
+3. Push CAPTION until it lights.
+4. Wait until WHISPER shows READY.
+5. Ask the talker to speak and read CAPTIONS.
+
+**Result:** The words come into CAPTIONS a short time after the speech.
+
+#### How to send the captions of an announcer to the network
+
+1. Push CAPTION on the C303 of the announcer.
+2. Push SEND until it lights.
+3. Open the ANC bucket and set the SOURCE of the M5040R to this stream.
+
+**Result:** The M5040R shows the captions of the announcer.
+
+#### How to get better words
+
+1. Click MODEL and pick the next larger model.
+2. Wait while WHISPER shows LOAD and a %.
+3. Ask the talker to speak again.
+
+**Result:** The captions have fewer wrong words, but the computer works harder.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| WHISPER shows LOAD and a % for a long time. | The model comes from the internet the first time, up to about 1000 MB. | Wait, or pick TINY, which is smaller. |
+| Phrases are missing. | The computer is too slow for this model. | Pick a smaller model at MODEL. |
+| The words make no sense. | LANGUAGE is not the language that the talker speaks. | Click LANGUAGE and pick the correct one. |
+| The screens show NO TAP. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
