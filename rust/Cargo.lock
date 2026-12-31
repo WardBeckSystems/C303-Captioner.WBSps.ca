@@ -2106,7 +2106,7 @@ dependencies = [
 
 [[package]]
 name = "wbs-c303"
-version = "26.12.30"
+version = "26.12.31"
 dependencies = [
  "schemars",
  "serde",
