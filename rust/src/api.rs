@@ -58,17 +58,41 @@ pub(crate) fn ear(id: &str) -> Value {
     json!({"enable": unit.enable, "send": unit.send, "size": unit.size, "lang": unit.lang, "talk": talk})
 }
 
+/// The most characters of a row, of a name in `to` and of an error. A row of the worker has 32.
+const LONGEST_TEXT: usize = 128;
+/// How far in the future a row can end, seconds. Why: a row that ends later would stay, and keep the older ones too.
+const AHEAD_SECONDS: f64 = 10.0;
+
+/// Gives the rows of a report that can be kept: the last `ROWS`, with short texts, none from the future.
+fn rows_of(report: &Value, now: f64) -> Vec<types::C303Row> {
+    let mut rows = serde_json::from_value::<Vec<types::C303Row>>(report["rows"].clone()).unwrap_or_default();
+    rows.retain(|row| row.end <= now + AHEAD_SECONDS && row.at <= now + AHEAD_SECONDS);
+    rows.drain(..rows.len().saturating_sub(crate::ROWS));
+    for row in &mut rows {
+        row.to.truncate(crate::KINDS.len() * crate::EACH as usize);
+        std::iter::once(&mut row.text).chain(&mut row.to).for_each(shorten);
+    }
+    rows
+}
+
+/// Cuts a text to `LONGEST_TEXT` characters.
+fn shorten(text: &mut String) {
+    *text = text.chars().take(LONGEST_TEXT).collect();
+}
+
 /// Takes the report of a worker: {id, live, rows}. Why: the faces read every C303 from one place.
 pub(crate) fn heard(report: &Value) {
     let mut guard = lock(units());
     let Some(unit) = report["id"].as_str().and_then(|id| guard.iter_mut().find(|candidate| candidate.id == id)) else { return };
-    if let Ok(live) = serde_json::from_value(report["live"].clone()) {
+    if let Ok(mut live) = serde_json::from_value::<types::Live>(report["live"].clone()) {
+        [&mut live.error, &mut live.anc_flow].into_iter().for_each(shorten);
         unit.live = live;
         unit.seen = wbs_common::now_seconds();
     }
     if unit.enable {
-        unit.rows.extend(serde_json::from_value::<Vec<types::C303Row>>(report["rows"].clone()).unwrap_or_default());
-        unit.purge(wbs_common::now_seconds());
+        let now = wbs_common::now_seconds();
+        unit.rows.extend(rows_of(report, now));
+        unit.purge(now);
     }
 }
 
