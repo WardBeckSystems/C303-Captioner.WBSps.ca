@@ -138,6 +138,7 @@ pub fn devices() -> Vec<wbs_plugin::Device> {
         writes: Some(unit.live.anc_flow.clone()).filter(|flow| !flow.is_empty()).into_iter().collect(),
         reads: unit.talk.iter().map(|talk| talk.flow.clone()).filter(|flow| !flow.is_empty()).collect(),
         endpoints: vec!["/api/c303".into()],
-        extra: json!({"model": Model::of(&unit.size, &unit.lang).name(), "send": unit.send}),
+        // `input_places`: one input place, listed also while nothing is connected (XTM (Ward-Beck XTM console) issue 260)
+        extra: json!({"input_places": 1, "model": Model::of(&unit.size, &unit.lang).name(), "send": unit.send}),
     }).collect()
 }
