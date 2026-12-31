@@ -158,10 +158,7 @@ Hold the model number C303 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#coms-5](https://xtm.wbsps.ca/#coms-5). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
-1. SET CAPTION on. Its key lights.
-2. PICK the spoken language at LANGUAGE.
-3. WATCH the lamp at WHISPER while they talk.
-4. WATCH CAPTIONS fill with the words.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 In the XTM, open INTERCOM. The C303 of a turret is the last module of its bucket. The C303s of the panels are in CC
