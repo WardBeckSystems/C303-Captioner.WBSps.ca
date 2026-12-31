@@ -162,7 +162,7 @@ The Tap answers on `http://localhost:8467`. The answers below are from a Tap wit
 <!-- /made:api -->
 
 ```
-GET  /api/c303    {units: [{id, enable, send, size, lang, state, talking, air, lag_s, dropped, error, rows, …}], models, langs, refused}
+GET  /api/c303    {units: [{id, enable, send, size, lang, state, talking, air, lag_s, dropped, rows_lost, error, rows, …}], models, langs, refused}
 POST /api/c303    {"id": "stn3", "enable": true} | {"id": "stn3", "send": true} | {"id": "pnl1", "size": "small"}
                   | {"id": "line2", "lang": "fr"} | {"id": "all", "enable": false} | {"id": "stn3", "clear": true}
 ```

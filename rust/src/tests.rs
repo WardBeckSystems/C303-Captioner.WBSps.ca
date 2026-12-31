@@ -115,3 +115,13 @@ fn a_name_is_one_short_line() {
     assert_eq!(send::name("stn1", &json!({"STN1": "\n"})), "ANNOUNCER 1");
     assert_eq!(send::name("stn1", &json!({"STN1": "x".repeat(1000)})).len(), 64);
 }
+
+#[test]
+fn rows_that_wait_have_a_limit_and_the_oldest_go_first() {
+    let mut shared = worker::Shared::default();
+    let row = |sequence: u32| types::C303Row { sequence, at: 0.0, end: 0.0, text: String::new(), to: Vec::new(), air: false };
+    shared.add_rows((1..=150).map(row));
+    assert_eq!((shared.rows.len(), shared.live.rows_lost), (150, 0));
+    shared.add_rows((151..=260).map(row));
+    assert_eq!((shared.rows.len(), shared.rows[0].sequence, shared.live.rows_lost), (200, 61, 60));
+}

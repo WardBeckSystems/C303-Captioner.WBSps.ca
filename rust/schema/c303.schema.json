@@ -113,6 +113,13 @@
           "format": "uint64",
           "minimum": 0.0
         },
+        "rows_lost": {
+          "description": "The rows that were lost because their page service was away too long.",
+          "default": 0,
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
         "anc_flow": {
           "description": "The MXL (Media eXchange Layer) data flow of the captions on the air (\"\" before the first one).",
           "type": "string"

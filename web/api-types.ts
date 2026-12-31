@@ -41,6 +41,8 @@ export interface C303 {
   lag_s: number;
   /** The phrases that it had no time for. */
   dropped: number;
+  /** The rows that were lost because their page service was away too long. */
+  rows_lost?: number;
   /** The MXL (Media eXchange Layer) data flow of the captions on the air ("" before the first one). */
   anc_flow: string;
   /** The ST 2110-40 packets sent. */

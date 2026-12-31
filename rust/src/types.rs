@@ -49,6 +49,9 @@ pub struct Live {
     pub lag_seconds: f64,
     /// The phrases that it had no time for.
     pub dropped: u64,
+    /// The rows that were lost because their page service was away too long.
+    #[serde(default)]
+    pub rows_lost: u64,
     /// The MXL (Media eXchange Layer) data flow of the captions on the air ("" before the first one).
     pub anc_flow: String,
     /// The ST 2110-40 packets sent.

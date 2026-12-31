@@ -109,7 +109,7 @@ export function paint(root: HTMLElement): void {
     const id = (face.dataset.c303 ?? face.dataset.c304)!, unit = captioner.unit(id), [stateWords, ink, lamp] = stateOf(unit);
     const find = (selector: string) => face.querySelector<HTMLElement>(selector);
     const fault = (unit && (captioner.failed[id] || unit.error)) || '';
-    const says = fault || (unit ? `${stateWords}: ${unit.lag_s} s from the last word to the text${unit.dropped ? `, ${unit.dropped} phrases lost: take a smaller model` : ''}` : stateWords);
+    const says = fault || (unit ? `${stateWords}: ${unit.lag_s} s from the last word to the text${unit.dropped ? `, ${unit.dropped} phrases lost: take a smaller model` : ''}${unit.rows_lost ? `, ${unit.rows_lost} rows lost: the page service was away` : ''}` : stateWords);
     face.querySelectorAll<HTMLElement>('[data-c303-lamp]').forEach((lampElement) => { lampElement.classList.toggle('lit', lamp === 'lit'); lampElement.classList.toggle('bad', lamp === 'bad'); lampElement.title = says; });
     for (const [action, on, title] of [
       ['enable', !!unit?.enable, unit ? `CAPTION: ${unit.enable ? 'writing down what is said: press to stop' : 'write down what is said, on this machine'}` : stateWords],

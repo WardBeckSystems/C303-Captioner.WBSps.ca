@@ -53,6 +53,19 @@ pub(crate) struct Shared {
     pub last: Option<Instant>,
 }
 
+/// The most rows that wait for the page service. Why: it can be away, and it keeps only the last few in any case.
+const MOST_ROWS: usize = 200;
+
+impl Shared {
+    /// Puts rows behind those that wait. When there are too many, the oldest go and are counted.
+    pub(crate) fn add_rows(&mut self, rows: impl IntoIterator<Item = types::C303Row>) {
+        self.rows.extend(rows);
+        let excess = self.rows.len().saturating_sub(MOST_ROWS);
+        self.rows.drain(..excess);
+        self.live.rows_lost += excess as u64;
+    }
+}
+
 /// One talker's voice, cut into phrases.
 pub(crate) struct Voice {
     flow: String,
@@ -189,7 +202,7 @@ fn report(id: &str, shared: &Mutex<Shared>, told: &mut (Value, Instant)) {
         // Its plugin is away (a roll): the rows go with the next report.
         let mut guard = lock(shared);
         let newer = std::mem::replace(&mut guard.rows, rows);
-        guard.rows.extend(newer);
+        guard.add_rows(newer);
         return;
     }
     *told = (live, Instant::now());
@@ -287,7 +300,7 @@ fn wrote(id: &str, shared: &Mutex<Shared>, said: &Said, phrase: &Phrase, text: &
             guard.sequence = guard.sequence.wrapping_add(1);
             types::C303Row { sequence: guard.sequence, at, end, text, to: said.to.clone(), air: said.air }
         }).collect();
-        guard.rows.extend(rows.clone());
+        guard.add_rows(rows.clone());
         rows
     };
     if said.air {
