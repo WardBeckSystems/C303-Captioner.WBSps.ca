@@ -92,3 +92,26 @@ fn each_turret_has_a_group_of_its_own_and_a_panel_none() {
     assert_eq!(groups.len(), 8);
     assert!(send::group("pnl1").is_none() && send::group("line8").is_none());
 }
+
+#[test]
+fn a_report_cannot_fill_the_memory_or_keep_old_rows() {
+    let on = body::parse(json!({"id": "line8", "enable": true}).as_object().unwrap()).unwrap();
+    api::apply(&mut lock(units()), &on);
+    let now = wbs_common::now_seconds();
+    let row = |sequence: usize, end: f64| json!({"seq": sequence, "at": now, "end": end, "text": "é".repeat(5000), "to": vec!["x".repeat(5000); 500], "air": false});
+    let mut rows = vec![row(0, now + 1e9)];
+    rows.extend((1..=100).map(|sequence| row(sequence, now)));
+    api::heard(&json!({"id": "line8", "live": types::Live { error: "e".repeat(5000), ..Default::default() }, "rows": rows}));
+    let guard = lock(units());
+    let unit = guard.iter().find(|unit| unit.id == "line8").unwrap();
+    assert_eq!((unit.rows.len(), unit.rows[0].sequence), (ROWS, 89), "the last rows, and none from the future");
+    assert!(unit.rows.iter().all(|row| row.text.chars().count() == 128 && row.to.len() == 24 && row.to[0].len() == 128));
+    assert_eq!(unit.live.error.len(), 128);
+}
+
+#[test]
+fn a_name_is_one_short_line() {
+    assert_eq!(send::name("stn1", &json!({"STN1": " Kim\r\nLee "})), "Kim  Lee");
+    assert_eq!(send::name("stn1", &json!({"STN1": "\n"})), "ANNOUNCER 1");
+    assert_eq!(send::name("stn1", &json!({"STN1": "x".repeat(1000)})).len(), 64);
+}

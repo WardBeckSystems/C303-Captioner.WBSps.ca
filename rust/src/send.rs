@@ -47,9 +47,11 @@ fn sender(id: &str) -> u32 {
 pub(crate) fn who(id: &str) -> String {
     split(id).map_or_else(String::new, |(kind, number)| format!("{} {number}", match kind { "stn" => "ANNOUNCER", "pnl" => "PANEL", _ => "LINE" }))
 }
-/// Gives the name of a talker: the one that the user gave them on the INTERCOM, else the plain one.
-fn name(id: &str, names: &Value) -> String {
-    names[id.to_ascii_uppercase()].as_str().map(str::trim).filter(|given| !given.is_empty()).map_or_else(|| who(id), String::from)
+/// Gives the name of a talker: the one that the user gave them on the INTERCOM, else the plain one. It is one line of
+/// at most 64 characters. Why: it goes into a record of the captions.
+pub(crate) fn name(id: &str, names: &Value) -> String {
+    let given: String = names[id.to_ascii_uppercase()].as_str().unwrap_or_default().chars().map(|character| if character.is_control() { ' ' } else { character }).take(64).collect();
+    if given.trim().is_empty() { who(id) } else { given.trim().to_string() }
 }
 /// Asks the STATEBASE for the names of the INTERCOM.
 fn names() -> Value {
