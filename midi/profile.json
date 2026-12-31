@@ -30,136 +30,245 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State",
+        "X-State",
+        "X-ParameterList",
+        "X-Blocks",
         "X-Blocks"
       ],
       "parameters": [
         {
+          "path": "inputs/c303/cN-lineN-read-N/source",
+          "group": "input",
+          "kind": "text"
+        },
+        {
+          "path": "inputs/c303/cN-lineN-read-N/state",
+          "group": "input",
+          "kind": "enum",
+          "options": [
+            "null",
+            "connected",
+            "silent",
+            "active"
+          ]
+        },
+        {
+          "path": "inputs/c303/cN-lineN-read-N/level_db",
+          "group": "input",
+          "kind": "number",
+          "min": -120.0,
+          "max": 24.0,
+          "step": 1.0,
+          "unit": "dB"
+        },
+        {
+          "path": "inputs/c303/cN-pnlN-read-N/source",
+          "group": "input",
+          "kind": "text"
+        },
+        {
+          "path": "inputs/c303/cN-pnlN-read-N/state",
+          "group": "input",
+          "kind": "enum",
+          "options": [
+            "null",
+            "connected",
+            "silent",
+            "active"
+          ]
+        },
+        {
+          "path": "inputs/c303/cN-pnlN-read-N/level_db",
+          "group": "input",
+          "kind": "number",
+          "min": -120.0,
+          "max": 24.0,
+          "step": 1.0,
+          "unit": "dB"
+        },
+        {
+          "path": "inputs/c303/cN-stnN-read-N/source",
+          "group": "input",
+          "kind": "text"
+        },
+        {
+          "path": "inputs/c303/cN-stnN-read-N/state",
+          "group": "input",
+          "kind": "enum",
+          "options": [
+            "null",
+            "connected",
+            "silent",
+            "active"
+          ]
+        },
+        {
+          "path": "inputs/c303/cN-stnN-read-N/level_db",
+          "group": "input",
+          "kind": "number",
+          "min": -120.0,
+          "max": 24.0,
+          "step": 1.0,
+          "unit": "dB"
+        },
+        {
           "path": "c303/line1/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/line2/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/line3/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/line4/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/line5/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/line6/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/line7/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/line8/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/pnl1/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/pnl2/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/pnl3/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/pnl4/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/pnl5/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/pnl6/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/pnl7/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/pnl8/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn1/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn1/send",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn2/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn2/send",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn3/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn3/send",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn4/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn4/send",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn5/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn5/send",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn6/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn6/send",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn7/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn7/send",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn8/enable",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "c303/stn8/send",
+          "group": "parameter",
           "kind": "bool"
         }
       ],
