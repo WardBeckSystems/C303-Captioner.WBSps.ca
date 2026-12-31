@@ -99,8 +99,8 @@ fn a_report_cannot_fill_the_memory_or_keep_old_rows() {
     api::apply(&mut lock(units()), &on);
     let now = wbs_common::now_seconds();
     let row = |sequence: usize, end: f64| json!({"seq": sequence, "at": now, "end": end, "text": "é".repeat(5000), "to": vec!["x".repeat(5000); 500], "air": false});
-    let mut rows = vec![row(0, now + 1e9)];
-    rows.extend((1..=100).map(|sequence| row(sequence, now)));
+    let mut rows: Vec<serde_json::Value> = (1..=100).map(|sequence| row(sequence, now)).collect();
+    rows.push(row(101, now + 1e9));
     api::heard(&json!({"id": "line8", "live": types::Live { error: "e".repeat(5000), ..Default::default() }, "rows": rows}));
     let guard = lock(units());
     let unit = guard.iter().find(|unit| unit.id == "line8").unwrap();
