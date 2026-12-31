@@ -1,7 +1,7 @@
 [package]
 name = "wbs-c303"
 description = "The C303 Captioning Modules of the INTERCOM: one independent speech to text captioner for each announcer turret, panel and line, each its own process with its own Whisper; their C304 remotes; /api/c303"
-version = "26.12.30"
+version = "26.12.31"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
