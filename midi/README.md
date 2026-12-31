@@ -15,7 +15,7 @@ Draft, under the development manufacturer identifier 7D. Written by `midi2_profi
 
 ## c303 (bucket MXL, 17)
 
-Profile `7D 00 00 11 01`. Resources: ResourceList, DeviceInfo, X-State, X-ParameterList, X-Blocks, X-Blocks.
+Profile `7D 00 00 11 01`. Resources: ResourceList, DeviceInfo, X-State, X-ParameterList, X-Blocks.
 
 Blocks and connections: [BLOCKS.md](../BLOCKS.md).
 
